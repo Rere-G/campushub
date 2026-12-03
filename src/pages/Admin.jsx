@@ -227,7 +227,7 @@ export default function Admin() {
   return (
     <div
       className="relative min-h-screen overflow-hidden bg-[#0d0b07] text-white"
-      style={{ fontFamily: "'Inter', sans-serif" }}
+      style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}
     >
       {/* BG */}
       <div className="absolute inset-0 scale-105 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: `url(${dashboardBg})` }} />
@@ -253,7 +253,7 @@ export default function Admin() {
                   <HiOutlineShieldCheck className="h-3 w-3" /> Admin
                 </span>
               </div>
-              <h1 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl" style={{ fontFamily: "'Inter', sans-serif" }}>
+              <h1 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl" style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}>
                 Admin Dashboard
               </h1>
               <p className="mt-1 text-sm text-[#f4e6cd]/55">Approvals, moderation and campus activity</p>
@@ -343,7 +343,7 @@ export default function Admin() {
             />
           ) : (
           <div className="relative z-10">
-            <h2 className="mb-4 text-xl font-bold text-white" style={{ fontFamily: "'Inter', sans-serif" }}>Users</h2>
+            <h2 className="mb-4 text-xl font-bold text-white" style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}>Users</h2>
 
             {/* Tabs */}
             <div className="mb-4 flex flex-wrap gap-2">
@@ -559,7 +559,7 @@ export default function Admin() {
                     : "linear-gradient(90deg,#8f774b,#c9963f)",
               }}
             />
-            <h3 className="text-lg font-bold text-white" style={{ fontFamily: "'Inter', sans-serif" }}>
+            <h3 className="text-lg font-bold text-white" style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}>
               {confirmState.kind === "ban" ? "Ban this student?" : "Revoke approval?"}
             </h3>
             <p className="mt-2 text-sm leading-6 text-[#f4e6cd]/60">

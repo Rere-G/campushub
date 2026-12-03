@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { HiOutlineFlag, HiFlag, HiOutlineXMark } from "react-icons/hi2";
 import { REPORT_NOTE_MAX, REPORT_REASONS, hasReported, submitReport } from "../utils/reports";
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
 const NOUN = { listing: "listing", service: "service", comment: "comment", message: "chat" };
 

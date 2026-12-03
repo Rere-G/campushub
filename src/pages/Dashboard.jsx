@@ -254,7 +254,7 @@ export default function Dashboard() {
   );
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#0d0b07] text-white" style={{ fontFamily: "'Inter', sans-serif" }}>
+    <div className="relative min-h-screen overflow-hidden bg-[#0d0b07] text-white" style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}>
       {/* ── BG image ── */}
       <div
         className="absolute inset-0 scale-105 bg-cover bg-center bg-no-repeat"
@@ -328,7 +328,7 @@ export default function Dashboard() {
                 )}
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-3">
-                <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl" style={{ fontFamily: "'Inter', sans-serif" }}>
+                <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl" style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}>
                   Dashboard
                 </h1>
                 {unreadCount > 0 && (
@@ -361,7 +361,7 @@ export default function Dashboard() {
             <div className="relative z-10 flex items-center gap-5">
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] uppercase tracking-[0.42em] text-white/35">{getGreeting()}</p>
-                <h2 className="mt-2 truncate text-3xl font-bold leading-tight text-white sm:text-4xl" style={{ fontFamily: "'Inter', sans-serif" }}>
+                <h2 className="mt-2 truncate text-3xl font-bold leading-tight text-white sm:text-4xl" style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}>
                   {loadingProfile ? <span className="inline-block h-9 w-44 animate-pulse rounded-xl bg-white/10" /> : username}
                 </h2>
                 <p className="mt-2 max-w-md text-sm leading-6 text-white/45">
@@ -482,7 +482,7 @@ export default function Dashboard() {
                 </div>
 
                 <div className="min-w-0">
-                  <h3 className="truncate text-xl font-bold text-white" style={{ fontFamily: "'Inter', sans-serif" }}>
+                  <h3 className="truncate text-xl font-bold text-white" style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}>
                     {loadingProfile ? (
                       <span className="inline-block h-5 w-32 animate-pulse rounded-lg bg-white/10" />
                     ) : (
@@ -711,7 +711,7 @@ export default function Dashboard() {
                   <p className="text-[11px] uppercase tracking-[0.38em] text-white/35">
                     Notifications
                   </p>
-                  <h3 className="mt-2 text-2xl font-bold text-white" style={{ fontFamily: "'Inter', sans-serif" }}>Activity</h3>
+                  <h3 className="mt-2 text-2xl font-bold text-white" style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}>Activity</h3>
                 </div>
                 <div className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.05]">
                   <HiOutlineBellAlert className={`h-4 w-4 ${unreadCount > 0 ? "text-[#d6bd97]" : "text-white/50"}`} />
@@ -939,7 +939,7 @@ function CardHead({ eyebrow, title, linkTo, linkLabel }) {
     <div className="relative z-10 mb-4 flex items-end justify-between gap-3">
       <div>
         <p className="text-[11px] uppercase tracking-[0.38em] text-white/35">{eyebrow}</p>
-        <h3 className="mt-2 text-2xl font-bold text-white" style={{ fontFamily: "'Inter', sans-serif" }}>{title}</h3>
+        <h3 className="mt-2 text-2xl font-bold text-white" style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}>{title}</h3>
       </div>
       <Link
         to={linkTo}

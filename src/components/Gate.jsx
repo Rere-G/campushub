@@ -119,7 +119,7 @@ function GateScreen({ kind, loading, onLogout, loggingOut, note = "" }) {
   return (
     <div
       className="flex min-h-screen items-center justify-center bg-[#0d0b07] px-4 text-white"
-      style={{ fontFamily: "'Inter', sans-serif" }}
+      style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}
     >
       <div className="w-full max-w-sm rounded-[24px] border border-white/[0.08] bg-white/[0.04] p-8 text-center backdrop-blur-xl shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
         {loading ? (
@@ -130,7 +130,7 @@ function GateScreen({ kind, loading, onLogout, loggingOut, note = "" }) {
         ) : kind === "banned" ? (
           <>
             <IconBadge icon={HiOutlineNoSymbol} tone="banned" />
-            <h1 className="mt-4 text-xl font-bold" style={{ fontFamily: "'Inter', sans-serif" }}>
+            <h1 className="mt-4 text-xl font-bold" style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}>
               Account suspended
             </h1>
             <p className="mt-2 text-sm leading-6 text-white/50">
@@ -141,7 +141,7 @@ function GateScreen({ kind, loading, onLogout, loggingOut, note = "" }) {
         ) : kind === "pending" ? (
           <>
             <IconBadge icon={note ? HiOutlineChatBubbleBottomCenterText : HiOutlineClock} tone="pending" />
-            <h1 className="mt-4 text-xl font-bold" style={{ fontFamily: "'Inter', sans-serif" }}>
+            <h1 className="mt-4 text-xl font-bold" style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}>
               {note ? "An admin asked for changes" : "Awaiting approval"}
             </h1>
             {note ? (
@@ -172,7 +172,7 @@ function GateScreen({ kind, loading, onLogout, loggingOut, note = "" }) {
         ) : (
           <>
             <IconBadge icon={HiOutlineExclamationTriangle} tone="error" />
-            <h1 className="mt-4 text-xl font-bold" style={{ fontFamily: "'Inter', sans-serif" }}>
+            <h1 className="mt-4 text-xl font-bold" style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}>
               Couldn't verify your account
             </h1>
             <p className="mt-2 text-sm leading-6 text-white/50">

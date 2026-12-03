@@ -18,7 +18,7 @@
   overflow: hidden;
   background: var(--lp-ink);
   color: var(--lp-text);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: 'Inter', 'Noto Sans Myanmar', system-ui, sans-serif;
   font-size: 17px;
   line-height: 1.65;
 }

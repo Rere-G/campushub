@@ -7,7 +7,7 @@ import { auth, db } from "../services/firebase";
 import { memberSinceFor } from "../utils/publicProfile";
 import dashboardBg from "../assets/dashboard-bg.jpg";
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
 // --- Cloudinary unsigned upload config (these are NOT secrets; safe in client code) ---
 const CLOUDINARY_CLOUD_NAME = "jrwzbtls";

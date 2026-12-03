@@ -2,7 +2,7 @@ import { Component } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { HiOutlineArrowPath, HiOutlineExclamationTriangle } from "react-icons/hi2";
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
 // After a deploy, an open tab may ask for a page file that no longer exists.
 const isChunkError = (e) =>

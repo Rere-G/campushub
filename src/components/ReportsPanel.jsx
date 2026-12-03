@@ -16,7 +16,7 @@ import { REPORT_REASONS } from "../utils/reports";
 import { notifyPostRemoved, notifyReportHandled } from "../utils/notifications";
 import ChatReviewDialog from "./ChatReviewDialog";
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
 const reasonLabel = (key) => REPORT_REASONS.find((r) => r.key === key)?.label || key;
 

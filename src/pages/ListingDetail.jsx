@@ -25,7 +25,7 @@ import ReportButton from "../components/ReportButton";
 import MessageButton from "../components/MessageButton";
 import PostFacts from "../components/PostFacts";
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
 
 // Defined at module scope (not inside ListingDetail) on purpose: a component

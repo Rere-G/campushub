@@ -19,7 +19,7 @@ import { db } from "../services/firebase";
 import { ensurePublicProfile } from "../utils/publicProfile";
 import ReportButton from "./ReportButton";
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
 const MAX_LEN = 500;
 

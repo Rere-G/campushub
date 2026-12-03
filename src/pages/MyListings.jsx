@@ -23,7 +23,7 @@ import { setPostStatus } from "../utils/postStatus";
 import { serviceCategoryEmoji } from "../constants/serviceCategories";
 import { formatPostPrice } from "../utils/postDetails";
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
 const card =
   "relative overflow-hidden rounded-[24px] border border-white/[0.08] bg-white/[0.04] backdrop-blur-xl shadow-[0_20px_60px_rgba(0,0,0,0.45)]";

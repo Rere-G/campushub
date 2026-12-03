@@ -6,7 +6,7 @@ import { db } from "../services/firebase";
 import { spotLabel } from "../utils/chat";
 import { currencyOf, formatPrice } from "../utils/postDetails";
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 const when = (d) =>
   d ? d.toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
 

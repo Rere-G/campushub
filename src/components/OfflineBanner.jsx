@@ -37,7 +37,7 @@ export default function OfflineBanner() {
       className={`pointer-events-none fixed inset-x-0 top-0 z-[90] flex justify-center px-4 pt-[max(0.5rem,env(safe-area-inset-top))] transition-all duration-300 motion-reduce:transition-none ${
         visible ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
       }`}
-      style={{ fontFamily: "'Inter', sans-serif" }}
+      style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}
     >
       {visible && (
         <div

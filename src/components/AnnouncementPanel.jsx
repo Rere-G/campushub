@@ -5,7 +5,7 @@ import { db } from "../services/firebase";
 import { logEntry, newLogRef } from "../utils/adminLog";
 import AnnouncementBanner from "./AnnouncementBanner";
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 const TITLE_MAX = 60;
 const BODY_MAX = 280;
 const fieldCls =

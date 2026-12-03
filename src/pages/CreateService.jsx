@@ -12,7 +12,7 @@ import { ensurePublicProfile } from "../utils/publicProfile";
 import { DetailsFields, PriceField } from "../components/PostDetailsFields";
 import { PRICE_MAX } from "../utils/postDetails";
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
 // --- Cloudinary unsigned upload config (these are NOT secrets; safe in client code) ---
 const CLOUDINARY_CLOUD_NAME = "jrwzbtls";

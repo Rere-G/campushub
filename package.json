@@ -11,9 +11,11 @@
     "deploy": "npm run build && firebase deploy --only hosting",
     "test:rules": "firebase emulators:exec --only firestore --project demo-campushub-rules-test \"node rules-tests.mjs\"",
     "seed:demo": "node scripts/demo/seed.mjs",
-    "unseed:demo": "node scripts/demo/unseed.mjs"
+    "unseed:demo": "node scripts/demo/unseed.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs"
   },
   "dependencies": {
+    "@fontsource/noto-sans-myanmar": "^5.2.6",
     "@tailwindcss/vite": "^4.2.2",
     "firebase": "^12.11.0",
     "flowbite-react": "^0.12.17",

@@ -18,7 +18,7 @@ import { timeAgo } from "../utils/activity";
 import { serviceCategoryEmoji } from "../constants/serviceCategories";
 import { formatPostPrice } from "../utils/postDetails";
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
 
 const card =

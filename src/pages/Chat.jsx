@@ -52,7 +52,7 @@ import {
   spotLabel,
 } from "../utils/chat";
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 const timeOfDay = (d) => (d ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "");
 const monthYear = (d) => (d ? d.toLocaleDateString([], { month: "short", year: "numeric" }) : "");
 const GROUP_GAP_MS = 5 * 60 * 1000;

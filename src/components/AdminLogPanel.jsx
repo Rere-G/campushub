@@ -15,7 +15,7 @@ import {
 import { db } from "../services/firebase";
 import { ACTION_GROUP, ACTION_TEXT } from "../utils/adminLog";
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 const LOG_LIMIT = 100;
 const FILTERS = [
   { key: "all", label: "All" },

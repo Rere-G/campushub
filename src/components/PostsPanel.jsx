@@ -17,7 +17,7 @@ import { REMOVAL_REASONS, notifyPostRemoved } from "../utils/notifications";
 import { categoryLabel } from "../constants/categories";
 import { serviceCategoryEmoji, serviceCategoryLabel } from "../constants/serviceCategories";
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
 
 const timeAgo = (date) => {

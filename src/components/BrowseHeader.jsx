@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { HiOutlineArrowLeft, HiOutlinePlusCircle } from "react-icons/hi2";
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
 // Header for the Marketplace and Services browse pages: an icon badge,
 // title, a row of live stats worked out from the posts already loaded

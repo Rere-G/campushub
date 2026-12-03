@@ -90,7 +90,7 @@ export function PostRow({ to, photo, fallback, title, price, tags = [], person, 
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <h3 className="truncate text-sm font-semibold text-white" style={{ fontFamily: "'Inter', sans-serif" }}>{title}</h3>
+          <h3 className="truncate text-sm font-semibold text-white" style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}>{title}</h3>
           {isNew && <NewBadge className="shrink-0" />}
         </div>
         <p className="mt-0.5 text-sm font-bold text-[#d6bd97]">{price}</p>

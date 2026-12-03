@@ -8,7 +8,7 @@ import {
 } from "react-icons/hi2";
 import { REVIEW_REASONS } from "../utils/adminLog";
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 // "Please add your student ID number." -> "Add your student ID number"
 const chipLabel = (r) => {
   const t = r.replace(/^Please /, "").replace(/\.$/, "");

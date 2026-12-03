@@ -15,7 +15,7 @@ import MessageButton from "./MessageButton";
 import { categoryLabel } from "../constants/categories";
 import { serviceCategoryEmoji, serviceCategoryLabel } from "../constants/serviceCategories";
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
 // Stage 18a-2: a quick look at a listing or service without leaving the
 // browse page. Popup on desktop, bottom sheet on phones. Uses only data the

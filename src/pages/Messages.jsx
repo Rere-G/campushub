@@ -12,7 +12,7 @@ import PageLoader from "../components/PageLoader";
 import { shortTime } from "../utils/conversations";
 import { useInbox } from "../utils/inbox";
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 const TABS = [
   { key: "all", label: "All" },
   { key: "buying", label: "Buying" },

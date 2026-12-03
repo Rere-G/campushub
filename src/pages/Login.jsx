@@ -8,35 +8,22 @@ import {
 } from "firebase/auth";
 import { auth, db } from "../services/firebase";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
-import mascotGif from "../assets/TS.webp";
+import MascotLanguage from "../components/MascotLanguage";
+import { useLang } from "../i18n/LanguageContext";
+import { authErrorMessage } from "../i18n/authErrors";
 import bgVideo from "../assets/bg-video.mp4";
 import bgPoster from "../assets/bg-poster.jpg";
 
-const friendlyAuthError = (err, provider = "This") => {
-  switch (err?.code) {
-    case "auth/operation-not-allowed":
-      return `${provider} sign-in isn’t available yet — try another option for now.`;
-    case "auth/account-exists-with-different-credential":
-      return "You already have an account with this email. Sign in with your password instead.";
-    case "auth/popup-blocked":
-      return "Your browser blocked the sign-in popup. Allow popups and try again.";
-    case "auth/popup-closed-by-user":
-    case "auth/cancelled-popup-request":
-      return "";
-    default:
-      return err?.message || "Something went wrong. Please try again.";
-  }
-};
-
 export default function Login() {
-  usePageTitle("Log in");
+  const { t } = useLang();
+  usePageTitle(t("login.pageTitle"));
   const navigate = useNavigate();
 
   const [show, setShow] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(null); // { key, vars }, shown in the current language
   const [busy, setBusy] = useState(null); // "submit" | "google" | null
 
   useEffect(() => {
@@ -76,13 +63,13 @@ export default function Login() {
 
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      setMessage("Login successful. Redirecting...");
+      setMessage({ key: "login.success" });
 
       setTimeout(() => {
         navigate("/dashboard");
       }, 1200);
     } catch (error) {
-      setMessage(error.message);
+      setMessage(authErrorMessage(error));
     } finally {
       setBusy(null);
     }
@@ -95,7 +82,7 @@ export default function Login() {
       await ensureUserDoc(user);
       navigate("/dashboard");
     } catch (err) {
-      const m = friendlyAuthError(err, "Google");
+      const m = authErrorMessage(err, "Google");
       if (m) setMessage(m);
     } finally {
       setBusy(null);
@@ -104,7 +91,7 @@ export default function Login() {
 
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-black px-4 py-8 sm:px-6 lg:px-8" style={{ fontFamily: "'Inter', sans-serif" }}>
+    <div className="relative min-h-screen overflow-hidden bg-black px-4 py-8 sm:px-6 lg:px-8" style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}>
       {/* VIDEO BACKGROUND */}
       <video
         poster={bgPoster}
@@ -128,35 +115,24 @@ export default function Login() {
               }`}
           >
             <h1
+              lang="en"
               className="text-5xl font-semibold uppercase tracking-[0.18em] text-[#f4e6cd] drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)] sm:text-6xl xl:text-7xl"
-              style={{ fontFamily: "'Inter', sans-serif" }}
+              style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}
             >
               CampusHub
             </h1>
 
             <p className="mt-4 max-w-md text-sm text-white/75 sm:text-base">
-              Sign in and enter your campus marketplace universe.
+              {t("login.tagline")}
             </p>
           </div>
 
           {/* mascot — grounded to the section, not the hero column */}
           <div
-            className={`order-3 relative mx-auto mt-8 w-[240px] transition-all duration-1000 delay-200 ease-out sm:w-[300px] md:w-[360px] xl:w-[430px] lg:absolute lg:right-[6%] lg:bottom-[12vh] lg:mt-0 lg:mx-0 ${show ? "translate-y-0 opacity-100 scale-100" : "translate-y-12 opacity-0 scale-95"
+            className={`order-3 relative z-20 mx-auto mt-8 w-[240px] transition-all duration-1000 delay-200 ease-out sm:w-[300px] md:w-[360px] xl:w-[380px] lg:absolute lg:right-[6%] lg:bottom-[7vh] lg:mt-0 lg:mx-0 ${show ? "translate-y-0 opacity-100 scale-100" : "translate-y-12 opacity-0 scale-95"
               }`}
           >
-            <img
-              src={mascotGif}
-              alt="CampusHub mascot"
-              className="animate-mascot-bob relative z-10 w-full drop-shadow-[0_24px_55px_rgba(0,0,0,0.55)]"
-            />
-            <div
-              aria-hidden
-              className="animate-shadow-pulse pointer-events-none absolute bottom-[6px] left-1/2 h-[16px] w-[55%] -translate-x-1/2 rounded-[50%]"
-              style={{
-                background:
-                  "radial-gradient(ellipse at center, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.25) 45%, transparent 72%)",
-              }}
-            />
+            <MascotLanguage />
           </div>
 
           {/* login card */}
@@ -169,26 +145,26 @@ export default function Login() {
 
               <div className="relative z-10">
                 <p className="mb-2 text-sm font-medium uppercase tracking-[0.3em] text-white/60">
-                  Welcome back
+                  {t("login.kicker")}
                 </p>
 
                 <h2
                   className="mb-8 text-3xl font-semibold text-white sm:text-4xl"
-                  style={{ fontFamily: "'Inter', sans-serif" }}
+                  style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}
                 >
-                  Login
+                  {t("login.title")}
                 </h2>
 
                 <form onSubmit={handleLogin} className="space-y-5">
                   <div>
                     <label className="mb-2 block text-sm font-semibold uppercase tracking-[0.18em] text-white/80">
-                      Email
+                      {t("common.email")}
                     </label>
                     <input
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="Enter your email"
+                      placeholder={t("login.emailPh")}
                       required
                       className="w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-white placeholder:text-white/45 outline-none transition-all duration-300 hover:bg-white/15 focus:border-fuchsia-400 focus:bg-white/15 focus:shadow-[0_0_0_4px_rgba(192,132,252,0.18)]"
                     />
@@ -196,21 +172,21 @@ export default function Login() {
 
                   <div>
                     <label className="mb-2 block text-sm font-semibold uppercase tracking-[0.18em] text-white/80">
-                      Password
+                      {t("common.password")}
                     </label>
                     <div className="relative">
                       <input
                         type={showPassword ? "text" : "password"}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Enter your password"
+                        placeholder={t("login.passwordPh")}
                         required
                         className="w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-3 pr-12 text-white placeholder:text-white/45 outline-none transition-all duration-300 hover:bg-white/15 focus:border-fuchsia-400 focus:bg-white/15 focus:shadow-[0_0_0_4px_rgba(192,132,252,0.18)]"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((v) => !v)}
-                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        aria-label={showPassword ? t("common.hidePassword") : t("common.showPassword")}
                         className="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 transition-colors hover:text-white/80"
                       >
                         {showPassword ? (
@@ -238,14 +214,14 @@ export default function Login() {
                       <span className="absolute inset-0 opacity-0 transition duration-500 group-hover:opacity-100">
                         <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
                       </span>
-                      <span className="relative z-10">{busy === "submit" ? "Signing in…" : "Sign In"}</span>
+                      <span className="relative z-10">{busy === "submit" ? t("common.signingIn") : t("login.submit")}</span>
                     </button>
                   </div>
                 </form>
 
                 <div className="my-5 flex items-center gap-3 text-white/40">
                   <span className="h-px flex-1 bg-white/15" />
-                  <span className="text-xs uppercase tracking-[0.2em]">or</span>
+                  <span className="text-xs uppercase tracking-[0.2em]">{t("common.or")}</span>
                   <span className="h-px flex-1 bg-white/15" />
                 </div>
 
@@ -261,7 +237,7 @@ export default function Login() {
                     <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z" />
                     <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z" />
                   </svg>
-                  {busy === "google" ? "Signing in…" : "Continue with Google"}
+                  {busy === "google" ? t("common.signingIn") : t("common.google")}
                 </button>
 
                 <div className="mt-6 space-y-3 text-sm sm:text-base">
@@ -269,23 +245,23 @@ export default function Login() {
                     type="button"
                     className="text-white/70 transition-colors duration-200 hover:text-[#d6bd97]"
                   >
-                    Forgot password?
+                    {t("login.forgot")}
                   </button>
 
                   <p className="text-white/70">
-                    Don’t have an account?{" "}
+                    {t("login.noAccount")}{" "}
                     <Link
                       to="/signup"
                       className="font-semibold text-[#c9963f] transition-colors duration-200 hover:text-[#d6bd97]"
                     >
-                      Create one
+                      {t("login.createOne")}
                     </Link>
                   </p>
                 </div>
 
                 {message && (
                   <div className="mt-6 rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-sm text-white/90 backdrop-blur-md">
-                    {message}
+                    {t(message.key, message.vars)}
                   </div>
                 )}
               </div>

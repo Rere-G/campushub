@@ -20,7 +20,7 @@ import { useConversations } from "../utils/conversations";
 import { useTitleBadge } from "../utils/pageTitle";
 import { InboxContext } from "../utils/inbox";
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 const COLLAPSE_KEY = "ch.sidebar.collapsed";
 
 const readCollapsed = () => {

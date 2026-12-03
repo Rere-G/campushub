@@ -3,7 +3,7 @@ import { doc, getDoc } from "firebase/firestore";
 import { HiOutlineMegaphone, HiOutlineXMark } from "react-icons/hi2";
 import { db } from "../services/firebase";
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 const DISMISS_KEY = "ch-announcement-dismissed";
 
 // Stage 18c-3: the campus announcement at the top of the student Dashboard.

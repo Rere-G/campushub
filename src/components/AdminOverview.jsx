@@ -27,7 +27,7 @@ import { SERVICE_CATEGORIES } from "../constants/serviceCategories";
 // Stage 18c-1: admin Overview — KPI tiles, a 30-day activity chart, posts by
 // category, and a "needs attention" list. Loaded only on the Admin page.
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 const DAY = 24 * 60 * 60 * 1000;
 const GOLD = "#c9963f";
 const SAND = "#d6bd97";

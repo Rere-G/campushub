@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import mascot from "../assets/TS.webp";
 import { usePageTitle } from "../utils/pageTitle";
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
 // Stage 17b: any URL that isn't a CampusHub page.
 export default function NotFound() {

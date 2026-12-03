@@ -24,7 +24,7 @@ import QuickView from "../components/QuickView";
 import { isNewPost, sortPosts, useBrowseView } from "../utils/browse";
 import { conditionLabel, currencyOf, formatPostPrice } from "../utils/postDetails";
 
-const inter = { fontFamily: "'Inter', sans-serif" };
+const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
 
 const timeAgo = (date) => {
