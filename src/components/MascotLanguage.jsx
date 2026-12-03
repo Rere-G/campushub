@@ -1,65 +1,41 @@
 // Stage 19: the mascot plus the language switch that stands under its feet
 // (Log in and Sign up). Switching makes the mascot hop and say hello in the
-// new language. Keyboard: Tab to the switch, then the arrow keys.
-import { useEffect, useRef, useState } from "react";
+// new language. The buttons themselves are <LanguageToggle size="lg" />.
+import { useEffect, useState } from "react";
 import mascotGif from "../assets/TS.webp";
 import { useLang } from "../i18n/LanguageContext";
-
-const OPTIONS = [
-  { code: "en", tag: "EN", label: "English" },
-  { code: "my", tag: "MM", label: "မြန်မာ" },
-];
-
-// A tiny pixel-art arrow, like the cursor in an old game menu.
-function PixelCursor() {
-  return (
-    <svg className="animate-pixel-blink h-[10px] w-[6px] shrink-0" viewBox="0 0 3 5" shapeRendering="crispEdges" aria-hidden="true">
-      <rect x="0" y="0" width="1" height="5" fill="currentColor" />
-      <rect x="1" y="1" width="1" height="3" fill="currentColor" />
-      <rect x="2" y="2" width="1" height="1" fill="currentColor" />
-    </svg>
-  );
-}
+import LanguageToggle from "./LanguageToggle";
 
 const Rivet = ({ className }) => (
   <span aria-hidden="true" className={`absolute h-[4px] w-[4px] bg-[#c9963f]/70 ${className}`} />
 );
 
 export default function MascotLanguage() {
-  const { lang, setLang, t } = useLang();
+  const { lang, t } = useLang();
   const [hop, setHop] = useState(0); // bumps on each switch to replay the animations
-  const btnRefs = useRef({});
-  const timer = useRef(0);
   const [bubble, setBubble] = useState(false);
 
-  // The mascot also greets visitors once, just after it walks in.
-  useEffect(() => {
-    const show = setTimeout(() => {
-      setBubble(true);
-      timer.current = setTimeout(() => setBubble(false), 2400);
-    }, 1200);
-    return () => {
-      clearTimeout(show);
-      clearTimeout(timer.current);
-    };
-  }, []);
-
-  const choose = (code, focus = false) => {
-    if (focus) btnRefs.current[code]?.focus();
-    if (code === lang) return;
-    setLang(code);
+  // Any language change (this switch or another one on the page) makes the
+  // mascot hop and say hello. Done during render, not in an effect.
+  const [lastLang, setLastLang] = useState(lang);
+  if (lastLang !== lang) {
+    setLastLang(lang);
     setHop((n) => n + 1);
     setBubble(true);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setBubble(false), 1800);
-  };
+  }
 
-  const onKeyDown = (e) => {
-    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
-      e.preventDefault();
-      choose(lang === "en" ? "my" : "en", true);
-    }
-  };
+  // The mascot greets visitors once, just after it walks in.
+  useEffect(() => {
+    const show = setTimeout(() => setBubble(true), 1200);
+    return () => clearTimeout(show);
+  }, []);
+
+  // Hide the bubble again after a moment.
+  useEffect(() => {
+    if (!bubble) return undefined;
+    const hide = setTimeout(() => setBubble(false), hop ? 1800 : 2400);
+    return () => clearTimeout(hide);
+  }, [bubble, hop]);
 
   return (
     <>
@@ -107,43 +83,7 @@ export default function MascotLanguage() {
               <span aria-hidden="true" className="h-[4px] w-[4px] bg-[#c9963f]" />
             </p>
 
-            <div role="radiogroup" aria-labelledby="lang-label" onKeyDown={onKeyDown} className="grid grid-cols-2 gap-2.5">
-              {OPTIONS.map((o) => {
-                const on = o.code === lang;
-                return (
-                  <button
-                    key={o.code}
-                    ref={(el) => (btnRefs.current[o.code] = el)}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    tabIndex={on ? 0 : -1}
-                    onClick={() => choose(o.code)}
-                    data-on={on}
-                    className="px-btn relative block h-[54px] outline-none"
-                  >
-                    {/* dark pixel outline */}
-                    <span aria-hidden="true" className="px-outline px-clip absolute inset-0" style={{ "--px": "3px" }} />
-                    {/* the button face, with a darker bottom edge for depth */}
-                    <span
-                      key={on ? `on${hop}` : "off"}
-                      className={`px-face px-clip absolute inset-[3px] flex items-center justify-center gap-2 pb-[4px] ${on && hop ? "px-pop" : ""}`}
-                      style={{ "--px": "2px" }}
-                    >
-                      {/* pixel glint, top left */}
-                      <span aria-hidden="true" className="px-glint absolute left-[6px] top-[5px] h-[3px] w-[12px]" />
-                      <span aria-hidden="true" className="px-glint absolute left-[6px] top-[8px] h-[3px] w-[3px] opacity-70" />
-
-                      <span className={`w-[6px] ${on ? "" : "invisible"}`}>{on && <PixelCursor />}</span>
-                      <span lang="en" className="px-tag border-2 px-1 text-[10px] font-bold leading-[14px] tracking-[0.14em]">{o.tag}</span>
-                      <span className="text-[15px] font-semibold" lang={o.code}>
-                        {o.label}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            <LanguageToggle size="lg" labelledBy="lang-label" />
           </div>
         </div>
       </div>

@@ -12,6 +12,8 @@ import {
 } from "react-icons/hi2";
 import { auth, db } from "../services/firebase";
 import AppShell from "./AppShell";
+import { useLang } from "../i18n/LanguageContext";
+import LanguageToggle from "./LanguageToggle";
 
 /**
  * Gate — access-control wrapper for protected routes.
@@ -116,25 +118,29 @@ export default function Gate({ children, allowUnapproved = false, allowUnapprove
 
 /* ─── Shared full-screen message state ─────────────────────────── */
 function GateScreen({ kind, loading, onLogout, loggingOut, note = "" }) {
+  const { t } = useLang();
   return (
     <div
       className="flex min-h-screen items-center justify-center bg-[#0d0b07] px-4 text-white"
       style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}
     >
-      <div className="w-full max-w-sm rounded-[24px] border border-white/[0.08] bg-white/[0.04] p-8 text-center backdrop-blur-xl shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
+      <div className="w-full max-w-sm">
+      {/* Stage 19: pending and banned students can switch language here too */}
+      {!loading && <LanguageToggle className="mx-auto mb-4 max-w-[260px]" />}
+      <div className="w-full rounded-[24px] border border-white/[0.08] bg-white/[0.04] p-8 text-center backdrop-blur-xl shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
         {loading ? (
           <>
             <div className="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-white/15 border-t-[#c9963f]" />
-            <p className="mt-4 text-sm text-white/40">Checking your account…</p>
+            <p className="mt-4 text-sm text-white/40">{t("gate.checking")}</p>
           </>
         ) : kind === "banned" ? (
           <>
             <IconBadge icon={HiOutlineNoSymbol} tone="banned" />
             <h1 className="mt-4 text-xl font-bold" style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}>
-              Account suspended
+              {t("gate.bannedTitle")}
             </h1>
             <p className="mt-2 text-sm leading-6 text-white/50">
-              This account has been banned from CampusHub. If you think this is a mistake, contact a campus admin.
+              {t("gate.bannedBody")}
             </p>
             <LogoutButton onClick={onLogout} busy={loggingOut} />
           </>
@@ -142,22 +148,22 @@ function GateScreen({ kind, loading, onLogout, loggingOut, note = "" }) {
           <>
             <IconBadge icon={note ? HiOutlineChatBubbleBottomCenterText : HiOutlineClock} tone="pending" />
             <h1 className="mt-4 text-xl font-bold" style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}>
-              {note ? "An admin asked for changes" : "Awaiting approval"}
+              {note ? t("gate.changesTitle") : t("gate.pendingTitle")}
             </h1>
             {note ? (
               <>
                 {/* Stage 18c-2: the admin's "Request changes" note (updates live). */}
                 <div className="mt-4 rounded-2xl border border-[#c9963f]/30 bg-[#c9963f]/[0.08] p-4 text-left">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e8c88f]">Note from the admin</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e8c88f]">{t("gate.adminNote")}</p>
                   <p className="mt-1.5 text-sm leading-6 text-[#f4e6cd]/90">{note}</p>
                 </div>
                 <p className="mt-3 text-sm leading-6 text-white/50">
-                  Update your profile, and an admin will review your account again.
+                  {t("gate.changesBody")}
                 </p>
               </>
             ) : (
               <p className="mt-2 text-sm leading-6 text-white/50">
-                Your account is waiting on approval from a CampusHub admin. You can finish setting up your profile in the meantime.
+                {t("gate.pendingBody")}
               </p>
             )}
             <Link
@@ -165,7 +171,7 @@ function GateScreen({ kind, loading, onLogout, loggingOut, note = "" }) {
               className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#8f774b] to-[#c9963f] text-sm font-bold uppercase tracking-[0.1em] text-[#f4e6cd] transition-all duration-300 hover:-translate-y-0.5 hover:from-[#9c8352] hover:to-[#d6a24a]"
             >
               <HiOutlineUserCircle className="h-4 w-4" />
-              {note ? "Update my profile" : "Finish your profile"}
+              {note ? t("gate.updateProfile") : t("gate.finishProfile")}
             </Link>
             <LogoutButton onClick={onLogout} busy={loggingOut} subtle />
           </>
@@ -173,20 +179,21 @@ function GateScreen({ kind, loading, onLogout, loggingOut, note = "" }) {
           <>
             <IconBadge icon={HiOutlineExclamationTriangle} tone="error" />
             <h1 className="mt-4 text-xl font-bold" style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}>
-              Couldn't verify your account
+              {t("gate.errorTitle")}
             </h1>
             <p className="mt-2 text-sm leading-6 text-white/50">
-              Something went wrong checking your account status. Check your connection and try again.
+              {t("gate.errorBody")}
             </p>
             <button
               onClick={() => window.location.reload()}
               className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#8f774b] to-[#c9963f] text-sm font-bold uppercase tracking-[0.1em] text-[#f4e6cd] transition-all duration-300 hover:-translate-y-0.5 hover:from-[#9c8352] hover:to-[#d6a24a]"
             >
-              Retry
+              {t("gate.retry")}
             </button>
             <LogoutButton onClick={onLogout} busy={loggingOut} subtle />
           </>
         )}
+      </div>
       </div>
     </div>
   );
@@ -209,6 +216,7 @@ function IconBadge({ icon: Icon, tone }) {
 }
 
 function LogoutButton({ onClick, busy, subtle }) {
+  const { t } = useLang();
   return (
     <button
       onClick={onClick}
@@ -221,7 +229,7 @@ function LogoutButton({ onClick, busy, subtle }) {
       style={subtle ? undefined : { border: "1px solid rgba(239,68,68,0.22)", background: "rgba(239,68,68,0.08)" }}
     >
       <HiOutlineArrowLeftOnRectangle className="h-4 w-4" />
-      {busy ? "Logging out…" : "Logout"}
+      {busy ? t("nav.loggingOut") : t("nav.logout")}
     </button>
   );
 }

@@ -3,12 +3,14 @@ import { usePageTitle } from "../utils/pageTitle";
 import { Link, useNavigate } from "react-router-dom";
 import {
   signInWithEmailAndPassword,
+  sendPasswordResetEmail,
   GoogleAuthProvider,
   signInWithPopup,
 } from "firebase/auth";
 import { auth, db } from "../services/firebase";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import MascotLanguage from "../components/MascotLanguage";
+import LanguageToggle from "../components/LanguageToggle";
 import { useLang } from "../i18n/LanguageContext";
 import { authErrorMessage } from "../i18n/authErrors";
 import bgVideo from "../assets/bg-video.mp4";
@@ -24,7 +26,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState(null); // { key, vars }, shown in the current language
-  const [busy, setBusy] = useState(null); // "submit" | "google" | null
+  const [busy, setBusy] = useState(null); // "submit" | "google" | "reset" | null
 
   useEffect(() => {
     const timer = setTimeout(() => setShow(true), 120);
@@ -75,6 +77,27 @@ export default function Login() {
     }
   };
 
+  // Stage 19-1b: "Forgot password?" sends Firebase's reset email. The reply
+  // is the same whether or not the account exists, so it can't be used to
+  // find out which emails are registered.
+  const handleForgot = async () => {
+    const addr = email.trim();
+    if (!addr) {
+      setMessage({ key: "login.resetNeedEmail" });
+      return;
+    }
+    setBusy("reset");
+    try {
+      await sendPasswordResetEmail(auth, addr);
+      setMessage({ key: "login.resetSent", vars: { email: addr } });
+    } catch (err) {
+      if (err?.code === "auth/user-not-found") setMessage({ key: "login.resetSent", vars: { email: addr } });
+      else setMessage(authErrorMessage(err));
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const handleGoogle = async () => {
     setBusy("google");
     try {
@@ -107,6 +130,10 @@ export default function Login() {
       {/* DARK SCRIM */}
       <div className="absolute inset-0 bg-black/25" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-black/10 to-transparent" />
+      {/* Phones: the mascot's switch is far down the page, so a small one sits at the top too */}
+      <div className="relative z-20 mx-auto mb-4 w-full max-w-lg lg:hidden">
+        <LanguageToggle className="ml-auto w-[230px]" />
+      </div>
       <div className="relative z-10 mx-auto flex min-h-[calc(100vh-4rem)] max-w-7xl items-center justify-center">
         <div className="grid w-full grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-16">
           {/* hero side */}
@@ -243,9 +270,11 @@ export default function Login() {
                 <div className="mt-6 space-y-3 text-sm sm:text-base">
                   <button
                     type="button"
-                    className="text-white/70 transition-colors duration-200 hover:text-[#d6bd97]"
+                    onClick={handleForgot}
+                    disabled={!!busy}
+                    className="text-white/70 transition-colors duration-200 hover:text-[#d6bd97] disabled:opacity-60"
                   >
-                    {t("login.forgot")}
+                    {busy === "reset" ? t("login.sending") : t("login.forgot")}
                   </button>
 
                   <p className="text-white/70">
@@ -260,7 +289,7 @@ export default function Login() {
                 </div>
 
                 {message && (
-                  <div className="mt-6 rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-sm text-white/90 backdrop-blur-md">
+                  <div role="status" className="mt-6 rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-sm text-white/90 backdrop-blur-md">
                     {t(message.key, message.vars)}
                   </div>
                 )}

@@ -9,6 +9,7 @@ import {
 import { auth, db } from "../services/firebase";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import MascotLanguage from "../components/MascotLanguage";
+import LanguageToggle from "../components/LanguageToggle";
 import { useLang } from "../i18n/LanguageContext";
 import { authErrorMessage } from "../i18n/authErrors";
 import bgVideo from "../assets/bg-video.mp4";
@@ -146,6 +147,10 @@ export default function Signup() {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-black px-4 py-8 sm:px-6 lg:px-8" style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}>
+      {/* Phones: the mascot's switch is far down the page, so a small one sits at the top too */}
+      <div className="relative z-20 mx-auto mb-4 w-full max-w-lg lg:hidden">
+        <LanguageToggle className="ml-auto w-[230px]" />
+      </div>
       <div className="relative z-10 mx-auto flex min-h-[calc(100vh-4rem)] max-w-7xl items-center justify-center">
         <div className="grid w-full grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-16">
           {/* Hero */}
