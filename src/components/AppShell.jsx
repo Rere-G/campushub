@@ -21,6 +21,7 @@ import { useTitleBadge } from "../utils/pageTitle";
 import { InboxContext } from "../utils/inbox";
 import { useLang } from "../i18n/LanguageContext";
 import LanguageToggle from "./LanguageToggle";
+import BrandMark from "./BrandMark";
 
 const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 const COLLAPSE_KEY = "ch.sidebar.collapsed";
@@ -247,15 +248,10 @@ function Sidebar({ collapsed, onToggle, isAdmin, unread, msgUnread, name, photo,
       {/* Brand + collapse toggle */}
       <div className={`flex items-center gap-2.5 px-4 pb-4 pt-5 ${collapsed ? "flex-col" : ""}`}>
         <Link to="/dashboard" className="flex min-w-0 items-center gap-2.5" aria-label={t("nav.dashboardAria")}>
-          <span
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-black text-[#1a120a]"
-            style={{ background: "linear-gradient(135deg,#d6bd97,#c9963f)" }}
-          >
-            C
-          </span>
+          <BrandMark size={38} />
           {!collapsed && (
             <span className="min-w-0">
-              <span className="block truncate text-[15px] font-bold leading-tight text-white">CampusHub</span>
+              <span lang="en" className="block truncate text-[15px] font-bold leading-tight text-white">CampusHub</span>
               <span className="block truncate text-[11px] text-white/35">{t("nav.brandTagline")}</span>
             </span>
           )}

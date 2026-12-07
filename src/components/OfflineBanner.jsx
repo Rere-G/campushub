@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { HiOutlineSignal, HiOutlineSignalSlash } from "react-icons/hi2";
+import { useLang } from "../i18n/LanguageContext";
 
 // Stage 17b: a slim bar at the top when the connection drops, and a short
 // "Back online" when it returns.
 export default function OfflineBanner() {
+  const { t } = useLang();
   const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
   const [backOnline, setBackOnline] = useState(false);
 
@@ -49,12 +51,12 @@ export default function OfflineBanner() {
         >
           {online ? (
             <>
-              <HiOutlineSignal className="h-4 w-4 text-[#d6bd97]" /> Back online
+              <HiOutlineSignal className="h-4 w-4 text-[#d6bd97]" /> {t("off.back")}
             </>
           ) : (
             <>
               <HiOutlineSignalSlash className="h-4 w-4 text-[#fca5a5]" />
-              You're offline. Some things won't load or save until you reconnect.
+              {t("off.offline")}
             </>
           )}
         </div>
