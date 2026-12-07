@@ -1,11 +1,13 @@
 import { HiCheck } from "react-icons/hi2";
 import CategorySelect from "./CategorySelect";
 import { CONDITIONS, CURRENCIES, POST_MEETUP_SPOTS, formatPrice } from "../utils/postDetails";
+import { useLang } from "../i18n/LanguageContext";
 
 // Shared form pieces for Create Listing / Create Service (stage 16).
 
 // Price box with a Ks | $ switch. Whole numbers only.
 export function PriceField({ price, setPrice, currency, setCurrency, inputClass, labelClass }) {
+  const { t } = useLang();
   const num = Math.round(Number(price));
   const symbol = currency === "USD" ? "$" : "Ks";
   return (
@@ -13,8 +15,8 @@ export function PriceField({ price, setPrice, currency, setCurrency, inputClass,
       {/* The switch overlaps the label's spacing, so this row is exactly as tall
           as a plain label and the box lines up with the field beside it. */}
       <div className="flex items-start justify-between">
-        <label htmlFor="post-price" className={labelClass}>Price</label>
-        <div className="-mt-[5px] flex rounded-lg border border-white/10 bg-white/[0.04] p-0.5" role="group" aria-label="Currency">
+        <label htmlFor="post-price" className={labelClass}>{t("form.price")}</label>
+        <div className="-mt-[5px] flex rounded-lg border border-white/10 bg-white/[0.04] p-0.5" role="group" aria-label={t("price.currency")}>
           {CURRENCIES.map((c) => (
             <button
               key={c.key}
@@ -63,12 +65,15 @@ export function DetailsFields({
   inputClass,
   labelClass,
 }) {
+  const { t } = useLang();
+  const spotOptions = POST_MEETUP_SPOTS.map((s) => ({ key: s.key, label: t(`spot.${s.key}`) }));
+  const spotLabel = isListing ? t("form.meetupSpot") : t("form.whereHappens");
   return (
     <div className="space-y-4">
       {isListing && (
         <fieldset>
           <legend className={labelClass}>
-            Condition <span className="text-[#f4e6cd]/40">(required)</span>
+            {t("form.condition")} <span className="text-[#f4e6cd]/40">{t("form.required")}</span>
           </legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {CONDITIONS.map((c) => (
@@ -88,7 +93,7 @@ export function DetailsFields({
                   onChange={() => setCondition(c.key)}
                   className="sr-only"
                 />
-                {c.label}
+                {t(`cond.${c.key}`)}
               </label>
             ))}
           </div>
@@ -97,15 +102,15 @@ export function DetailsFields({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <p className={labelClass}>{isListing ? "Meetup spot" : "Where it happens"}</p>
+          <p className={labelClass}>{spotLabel}</p>
           <CategorySelect
             value={meetupSpot}
             onChange={setMeetupSpot}
-            options={POST_MEETUP_SPOTS}
+            options={spotOptions}
             inputClass={inputClass}
-            label={isListing ? "Meetup spot" : "Where it happens"}
+            label={spotLabel}
           />
-          <p className="mt-1.5 text-[11px] text-[#f4e6cd]/40">Public campus spots only. Never your home address.</p>
+          <p className="mt-1.5 text-[11px] text-[#f4e6cd]/40">{t("form.publicOnly")}</p>
         </div>
         {/* Top padding = the height of a field label; the box is an input's height. */}
         <div className="sm:pt-7">
@@ -119,9 +124,9 @@ export function DetailsFields({
             <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-[#d6bd97]/35 text-transparent transition-colors group-hover:border-[#c9963f]/70 peer-checked:border-[#c9963f] peer-checked:bg-[#c9963f] peer-checked:text-[#1a120a]">
               <HiCheck className="h-3.5 w-3.5" />
             </span>
-            <span className="text-sm font-medium text-[#f4e6cd]">Price negotiable</span>
+            <span className="text-sm font-medium text-[#f4e6cd]">{t("form.negotiable")}</span>
           </label>
-          <p className="mt-1.5 text-[11px] text-[#f4e6cd]/40">Shows a "Negotiable" tag on your post.</p>
+          <p className="mt-1.5 text-[11px] text-[#f4e6cd]/40">{t("form.negotiableHint")}</p>
         </div>
       </div>
     </div>

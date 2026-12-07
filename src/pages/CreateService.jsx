@@ -11,6 +11,7 @@ import PhotoSlot from "../components/PhotoSlot";
 import { ensurePublicProfile } from "../utils/publicProfile";
 import { DetailsFields, PriceField } from "../components/PostDetailsFields";
 import { PRICE_MAX } from "../utils/postDetails";
+import { useLang } from "../i18n/LanguageContext";
 
 const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
@@ -25,7 +26,10 @@ const TITLE_MAX = 80;
 const DESCRIPTION_MAX = 600;
 
 export default function CreateService() {
-  usePageTitle("Offer a service");
+  const { t } = useLang();
+  usePageTitle(t("nav.offerService"));
+  // Category names in the current language (stored values stay the keys).
+  const categoryOptions = SERVICE_CATEGORIES.map((c) => ({ key: c.key, label: t(`scat.${c.key}`) }));
   const navigate = useNavigate();
   const [show, setShow] = useState(false);
 
@@ -44,8 +48,8 @@ export default function CreateService() {
   const [popup, setPopup] = useState({ show: false, text: "", ok: true });
 
   useEffect(() => {
-    const t = setTimeout(() => setShow(true), 80);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setShow(true), 80);
+    return () => clearTimeout(timer);
   }, []);
 
   const showPopup = (text, ok = true, ms = 2600) => {
@@ -61,11 +65,11 @@ export default function CreateService() {
     e.target.value = ""; // let the same file be re-picked later
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      showPopup("Please choose an image file.", false);
+      showPopup(t("form.errImage"), false);
       return;
     }
     if (file.size > MAX_PHOTO_BYTES) {
-      showPopup("That image is over 5 MB — pick a smaller one.", false);
+      showPopup(t("form.errTooBig"), false);
       return;
     }
 
@@ -99,7 +103,7 @@ export default function CreateService() {
         next[slotIndex] = null;
         return next;
       });
-      showPopup("Upload failed — please try that photo again.", false);
+      showPopup(t("form.errUpload"), false);
     }
   };
 
@@ -117,6 +121,11 @@ export default function CreateService() {
     setPrice("");
     setCategory("");
     setPhotos([null, null, null]);
+    // 19-2b: also clear the stage-16 details, so "Post another" starts fresh.
+    setCurrency("MMK");
+    setCondition("");
+    setMeetupSpot("flexible");
+    setNegotiable(false);
     setPosted(false);
   };
 
@@ -130,12 +139,12 @@ export default function CreateService() {
     const priceNum = Math.round(Number(price)); // whole numbers only (firestore.rules)
     const photoUrls = photos.filter((p) => p && p.url).map((p) => p.url);
 
-    if (!trimmedTitle) return showPopup("Give your service a title.", false);
-    if (!trimmedDescription) return showPopup("Add a short description.", false);
-    if (!price || !(priceNum > 0)) return showPopup("Enter a price greater than 0.", false);
-    if (priceNum > PRICE_MAX) return showPopup("That price is too high.", false);
-    if (!category) return showPopup("Pick a category.", false);
-    if (photoUrls.length > MAX_PHOTOS) return showPopup(`Only ${MAX_PHOTOS} photos allowed.`, false);
+    if (!trimmedTitle) return showPopup(t("cs.errTitle"), false);
+    if (!trimmedDescription) return showPopup(t("form.errDescription"), false);
+    if (!price || !(priceNum > 0)) return showPopup(t("form.errPrice"), false);
+    if (priceNum > PRICE_MAX) return showPopup(t("form.errPriceHigh"), false);
+    if (!category) return showPopup(t("form.errCategory"), false);
+    if (photoUrls.length > MAX_PHOTOS) return showPopup(t("form.errMaxPhotos", { max: MAX_PHOTOS }), false);
 
     setSubmitting(true);
     try {
@@ -169,7 +178,7 @@ export default function CreateService() {
       setPosted(true);
     } catch (err) {
       console.error("Couldn't post service:", err);
-      showPopup("Couldn't post your service — please try again.", false);
+      showPopup(t("cs.err"), false);
     } finally {
       setSubmitting(false);
     }
@@ -208,7 +217,7 @@ export default function CreateService() {
           to="/dashboard"
           className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-[#c9963f] transition-colors hover:text-[#d6bd97]"
         >
-          ← Back to dashboard
+          {t("form.backDashboard")}
         </Link>
 
         <div
@@ -229,44 +238,42 @@ export default function CreateService() {
                 <HiOutlineCheckCircle className="h-7 w-7 text-emerald-300" />
               </div>
               <h1 className="mt-4 text-2xl font-bold text-white" style={inter}>
-                Service posted!
+                {t("cs.done")}
               </h1>
-              <p className="mt-2 text-sm text-[#f4e6cd]/55">Your service is live on CampusHub.</p>
+              <p className="mt-2 text-sm text-[#f4e6cd]/55">{t("cs.doneBody")}</p>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-                <button
-                  onClick={resetForm}
-                  className="inline-flex h-11 items-center justify-center rounded-2xl bg-gradient-to-r from-[#8f774b] to-[#c9963f] px-6 text-sm font-bold uppercase tracking-[0.08em] text-[#f4e6cd] shadow-[0_8px_24px_rgba(143,119,75,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:from-[#9c8352] hover:to-[#d6a24a]"
-                >
-                  Post another
+                <button onClick={resetForm} className="btn-quiet h-11 rounded-2xl px-6 text-sm">
+                  {t("form.postAnother")}
                 </button>
                 <button
                   onClick={() => navigate("/dashboard")}
                   className="inline-flex h-11 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.05] px-6 text-sm font-semibold text-white/75 transition-all duration-200 hover:bg-white/[0.09] hover:text-white"
                 >
-                  Back to Dashboard
+                  {t("form.backToDashboard")}
                 </button>
               </div>
             </div>
           ) : (
             <>
               <h1 className="text-2xl font-bold text-white sm:text-3xl" style={inter}>
-                Offer a service
+                {t("cs.heading")}
               </h1>
               <p className="mt-1 text-sm text-[#f4e6cd]/55">
-                Say what you offer, who it helps, and what the price covers.
+                {t("cs.intro")}
               </p>
 
               <form onSubmit={handleSubmit} className="mt-6 space-y-5">
                 <div>
                   <div className="flex items-baseline justify-between">
-                    <label className={labelClass}>Title</label>
+                    <label htmlFor="post-title" className={labelClass}>{t("form.title")}</label>
                     <span className="mb-2 text-[11px] text-[#f4e6cd]/30">{title.length}/{TITLE_MAX}</span>
                   </div>
                   <input
+                    id="post-title"
                     type="text"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="e.g. Calculus tutoring, 1 hour"
+                    placeholder={t("cs.titlePh")}
                     className={inputClass}
                     maxLength={TITLE_MAX}
                   />
@@ -274,13 +281,14 @@ export default function CreateService() {
 
                 <div>
                   <div className="flex items-baseline justify-between">
-                    <label className={labelClass}>Description</label>
+                    <label htmlFor="post-description" className={labelClass}>{t("form.description")}</label>
                     <span className="mb-2 text-[11px] text-[#f4e6cd]/30">{description.length}/{DESCRIPTION_MAX}</span>
                   </div>
                   <textarea
+                    id="post-description"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    placeholder="What's included, your experience, when you're available..."
+                    placeholder={t("cs.descPh")}
                     rows={4}
                     className={inputClass}
                     maxLength={DESCRIPTION_MAX}
@@ -297,8 +305,8 @@ export default function CreateService() {
                     labelClass={labelClass}
                   />
                   <div>
-                    <label className={labelClass}>Category</label>
-                    <CategorySelect value={category} onChange={setCategory} options={SERVICE_CATEGORIES} inputClass={inputClass} />
+                    <p className={labelClass}>{t("form.category")}</p>
+                    <CategorySelect value={category} onChange={setCategory} options={categoryOptions} inputClass={inputClass} label={t("form.category")} />
                     <p className="mt-1.5 h-4 text-[11px] text-[#f4e6cd]/40">&nbsp;</p>
                   </div>
                 </div>
@@ -317,9 +325,9 @@ export default function CreateService() {
 
                 <div>
                   <label className={labelClass}>
-                    Photos{" "}
+                    {t("form.photos")}{" "}
                     <span className="text-[#f4e6cd]/40">
-                      ({filledPhotoCount}/{MAX_PHOTOS}, optional)
+                      {t("form.photosCountOpt", { n: filledPhotoCount, max: MAX_PHOTOS })}
                     </span>
                   </label>
                   <div className="grid grid-cols-3 gap-3">
@@ -338,9 +346,9 @@ export default function CreateService() {
                 <button
                   type="submit"
                   disabled={submitting || anyUploading}
-                  className="mt-2 inline-flex h-12 w-full items-center justify-center rounded-2xl bg-gradient-to-r from-[#8f774b] to-[#c9963f] text-sm font-bold uppercase tracking-[0.1em] text-[#f4e6cd] shadow-[0_8px_24px_rgba(143,119,75,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:from-[#9c8352] hover:to-[#d6a24a] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="mt-2 inline-flex h-12 w-full items-center justify-center rounded-2xl bg-gradient-to-r from-[#8f774b] to-[#c9963f] text-sm font-bold tracking-[0.04em] text-[#f4e6cd] shadow-[0_6px_18px_rgba(143,119,75,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:from-[#9c8352] hover:to-[#d6a24a] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {submitting ? "Posting…" : anyUploading ? "Uploading photo…" : "Post service"}
+                  {submitting ? t("form.posting") : anyUploading ? t("form.uploading") : t("cs.submit")}
                 </button>
               </form>
             </>

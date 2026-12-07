@@ -72,7 +72,7 @@ export default function CategorySelect({ value, onChange, options, inputClass, l
         aria-label={label ? `${label}: ${selected ? selected.label : t("select.none")}` : undefined}
         className={`${inputClass} flex items-center justify-between text-left hover:border-[#c9963f]/50`}
       >
-        <span className={selected ? "" : "text-white/30"}>{selected ? selected.label : t("select.placeholder")}</span>
+        <span className={`min-w-0 truncate ${selected ? "" : "text-white/30"}`}>{selected ? selected.label : t("select.placeholder")}</span>
         <svg
           viewBox="0 0 16 16"
           className={`h-4 w-4 shrink-0 text-[#d6bd97] transition-transform duration-150 ${open ? "rotate-180" : ""}`}

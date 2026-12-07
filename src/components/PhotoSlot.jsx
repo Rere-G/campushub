@@ -1,6 +1,8 @@
 import { HiOutlineXMark, HiOutlinePhoto } from "react-icons/hi2";
+import { useLang } from "../i18n/LanguageContext";
 
 export default function PhotoSlot({ slotIndex, slot, onChange, onRemove }) {
+  const { t } = useLang();
   const inputId = `listing-photo-${slotIndex}`;
 
   if (slot && slot.uploading) {
@@ -19,7 +21,7 @@ export default function PhotoSlot({ slotIndex, slot, onChange, onRemove }) {
           type="button"
           onClick={() => onRemove(slotIndex)}
           className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white transition-colors hover:bg-red-500/80"
-          aria-label="Remove photo"
+          aria-label={t("form.removePhoto")}
         >
           <HiOutlineXMark className="h-3.5 w-3.5" />
         </button>
@@ -33,7 +35,7 @@ export default function PhotoSlot({ slotIndex, slot, onChange, onRemove }) {
       className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-[#d6bd97]/25 bg-[#090704]/40 text-[#f4e6cd]/40 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#c9963f]/50 hover:text-[#d6bd97]"
     >
       <HiOutlinePhoto className="h-5 w-5" />
-      <span className="text-[10px] font-medium uppercase tracking-wide">Photo {slotIndex + 1}</span>
+      <span className="text-[10px] font-medium uppercase tracking-wide">{t("form.photoN", { n: slotIndex + 1 })}</span>
       <input id={inputId} type="file" accept="image/*" className="hidden" onChange={(e) => onChange(slotIndex, e)} />
     </label>
   );
