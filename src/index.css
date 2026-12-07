@@ -177,3 +177,63 @@
    and a little more line height for its tall stacked marks. */
 :lang(my) { letter-spacing: normal !important; }
 :lang(my) p, :lang(my) li { line-height: 1.7; }
+
+/* ── Stage 19-2a+: quieter gold and small pixel touches (browse pages) ── */
+
+/* Quiet button: dark, thin gold edge, gold text, no glow. */
+.btn-quiet {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  border: 1px solid rgba(201, 150, 63, 0.45);
+  background: rgba(20, 16, 10, 0.72);
+  color: #e8c88f;
+  font-weight: 600;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s, transform 0.15s;
+}
+.btn-quiet:hover { border-color: #c9963f; background: rgba(201, 150, 63, 0.1); color: #f4e6cd; transform: translateY(-1px); }
+.btn-quiet:focus-visible { outline: 2px solid #f4e6cd; outline-offset: 2px; }
+
+/* Selected chip / toggle: gold outline and text instead of a solid fill. */
+.chip-on { border: 1px solid rgba(201, 150, 63, 0.6); background: rgba(201, 150, 63, 0.1); color: #f4e6cd; }
+
+/* Price on a photo: a dark glass shop tag with a pointed end and a punch-hole. */
+.price-tag {
+  position: absolute; left: 0.5rem; bottom: 0.5rem;
+  padding: 0.25rem 0.6rem 0.25rem 1.05rem;
+  font-size: 0.75rem; font-weight: 700; color: #f1d39a;
+  background: rgba(13, 11, 7, 0.74);
+  backdrop-filter: blur(6px);
+  clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%);
+}
+.price-tag::before {
+  content: ""; position: absolute; left: 6px; top: 50%; width: 4px; height: 4px; margin-top: -2px;
+  background: #090704; box-shadow: 0 0 0 1px rgba(214, 189, 151, 0.55);
+}
+
+/* "Just posted": a pixel badge with a blinking sparkle pixel. */
+.px-new {
+  --px: 2px;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 7px 3px 6px;
+  background: #1a140b; color: #e8c88f;
+  font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+  box-shadow: inset 0 -2px 0 #0d0a05, inset 0 0 0 1px rgba(201, 150, 63, 0.55);
+}
+.px-new .px-spark { width: 4px; height: 4px; background: #f4e6cd; }
+
+/* Card hover: one stepped "pixel shine" across the photo. */
+.px-shine {
+  pointer-events: none; position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 240, 210, 0.16) 38% 46%, transparent 46% 51%, rgba(255, 240, 210, 0.1) 51% 54%, transparent 54%);
+  transform: translateX(-130%);
+}
+.group:hover .px-shine { animation: pxShine 0.7s steps(8) 1; }
+@keyframes pxShine { to { transform: translateX(130%); } }
+
+/* The currency switch glows briefly when someone picks a greyed-out price sort. */
+.price-nudge { animation: priceNudge 0.5s steps(2) 3; }
+@keyframes priceNudge { 50% { box-shadow: 0 0 0 2px #c9963f, 0 0 18px rgba(201, 150, 63, 0.45); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .px-shine, .price-nudge { animation: none; }
+  .btn-quiet:hover { transform: none; }
+}

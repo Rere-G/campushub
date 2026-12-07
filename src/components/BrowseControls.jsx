@@ -1,24 +1,29 @@
 import { Link } from "react-router-dom";
 import { HiBookmark, HiOutlineBookmark, HiOutlineEye, HiOutlineListBullet, HiOutlineSquares2X2 } from "react-icons/hi2";
 import CategorySelect from "./CategorySelect";
+import { PixelCursor } from "./LanguageToggle";
 import { useLang } from "../i18n/LanguageContext";
 
 // Stage 18a-1: shared browse tools for Marketplace and Services —
 // results count, Sort menu, Grid/List switch, "New" badge and list rows.
 
-const SORTS_NEWEST = [{ key: "newest", label: "browse.newest" }];
-const SORTS_ALL = [
-  ...SORTS_NEWEST,
-  { key: "price_asc", label: "browse.priceAsc" },
-  { key: "price_desc", label: "browse.priceDesc" },
+const SORTS = [
+  { key: "newest", label: "browse.newest" },
+  { key: "price_asc", label: "browse.priceAsc", needsCurrency: true },
+  { key: "price_desc", label: "browse.priceDesc", needsCurrency: true },
 ];
 
 // "12 listings · Sort [Newest first ▾] · [▦][☰]"
 // noun: "listing" | "service". The count is shown bold inside the sentence.
-export function ResultsBar({ count, noun, sort, setSort, priceSortable, view, setView }) {
+// Price sorts always show; until Ks or $ is picked they're greyed out with a
+// hint, and choosing one calls onNeedCurrency (the page flashes the switch).
+export function ResultsBar({ count, noun, sort, setSort, priceSortable, view, setView, onNeedCurrency }) {
   const { t } = useLang();
   const [before, after = ""] = t(`browse.${noun}.${count === 1 ? "one" : "other"}`).split("{n}");
-  const sorts = (priceSortable ? SORTS_ALL : SORTS_NEWEST).map((o) => ({ ...o, label: t(o.label) }));
+  const sorts = SORTS.map((o) => {
+    const disabled = o.needsCurrency && !priceSortable;
+    return { key: o.key, label: t(o.label), disabled, hint: disabled ? t("browse.needCurrency") : "", onDisabledPick: onNeedCurrency };
+  });
   return (
     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
       <p className="text-sm text-[#f4e6cd]/50" aria-live="polite">
@@ -27,7 +32,7 @@ export function ResultsBar({ count, noun, sort, setSort, priceSortable, view, se
         {after}
       </p>
       <div className="flex items-center gap-2">
-        <div className="w-[176px]" title={priceSortable ? undefined : t("browse.pickCurrency")}>
+        <div className="w-[176px]">
           <CategorySelect
             label={t("browse.sort")}
             value={sort}
@@ -49,7 +54,7 @@ export function ResultsBar({ count, noun, sort, setSort, priceSortable, view, se
               title={label}
               onClick={() => setView(key)}
               className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
-                view === key ? "bg-[#c9963f]/20 text-[#f4e6cd]" : "text-[#f4e6cd]/45 hover:bg-[#c9963f]/10 hover:text-[#d6bd97]"
+                view === key ? "chip-on" : "border border-transparent text-[#f4e6cd]/45 hover:bg-[#c9963f]/10 hover:text-[#d6bd97]"
               }`}
             >
               <Icon className="h-4 w-4" />
@@ -61,14 +66,32 @@ export function ResultsBar({ count, noun, sort, setSort, priceSortable, view, se
   );
 }
 
+// "Just posted": a pixel tag with a blinking sparkle pixel (19-2a+).
 export function NewBadge({ className = "" }) {
   const { t } = useLang();
   return (
-    <span
-      className={`rounded-full border border-[#c9963f]/50 bg-[#0d0b07]/80 whitespace-nowrap px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.1em] text-[#e8c88f] backdrop-blur-sm ${className}`}
-    >
+    <span className={`px-new px-clip ${className}`}>
+      <span aria-hidden="true" className="px-spark animate-pixel-blink" />
       {t("browse.justPosted")}
     </span>
+  );
+}
+
+// A category tab: gold outline when chosen, with the blinking pixel arrow
+// from the language switch.
+export function CategoryTab({ active, onClick, children }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c9963f]/60 ${
+        active ? "chip-on" : "border border-white/10 bg-white/[0.04] text-[#f4e6cd]/70 hover:border-[#c9963f]/40 hover:text-[#f4e6cd]"
+      }`}
+    >
+      {active && <span className="text-[#c9963f]"><PixelCursor /></span>}
+      {children}
+    </button>
   );
 }
 

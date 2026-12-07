@@ -122,7 +122,6 @@ export const STRINGS = {
     "browse.newest": "Newest first",
     "browse.priceAsc": "Price: low to high",
     "browse.priceDesc": "Price: high to low",
-    "browse.pickCurrency": "Pick Ks or $ to sort by price",
     "browse.layout": "Layout",
     "browse.grid": "Grid view",
     "browse.list": "List view",
@@ -268,6 +267,9 @@ export const STRINGS = {
     "report.report": "Report",
     "select.placeholder": "Select…",
     "select.none": "not selected",
+    "browse.needCurrency": "Pick Ks or $ first",
+    "empty.bubbleNoMatch": "Nothing here… try another word?",
+    "empty.bubbleEmpty": "Be the first!",
 
     // Shared
     "common.or": "or",
@@ -431,7 +433,6 @@ export const STRINGS = {
     "browse.newest": "အသစ်ဆုံး အရင်",
     "browse.priceAsc": "ဈေးနှုန်း: နိမ့်မှ မြင့်",
     "browse.priceDesc": "ဈေးနှုန်း: မြင့်မှ နိမ့်",
-    "browse.pickCurrency": "ဈေးနှုန်းဖြင့် စီရန် Ks သို့မဟုတ် $ ကို ရွေးပါ",
     "browse.layout": "ပြသပုံ",
     "browse.grid": "ကတ်ပုံစံ",
     "browse.list": "စာရင်းပုံစံ",
@@ -573,6 +574,9 @@ export const STRINGS = {
     "report.report": "တိုင်ကြားရန်",
     "select.placeholder": "ရွေးပါ…",
     "select.none": "မရွေးရသေးပါ",
+    "browse.needCurrency": "Ks သို့မဟုတ် $ ကို အရင်ရွေးပါ",
+    "empty.bubbleNoMatch": "ဘာမှ မတွေ့ဘူး… တခြားစကားလုံး စမ်းမလား?",
+    "empty.bubbleEmpty": "ပထမဆုံး ဖြစ်လိုက်ပါ!",
 
     "common.or": "သို့မဟုတ်",
     "common.email": "အီးမေးလ်",

@@ -11,7 +11,8 @@ const OPTIONS = [
 const boxClass =
   "w-24 rounded-xl border border-[#d6bd97]/20 bg-[#090704]/70 px-3 py-2.5 text-sm text-[#f4e6cd] placeholder:text-white/30 outline-none transition focus:border-[#c9963f] focus:shadow-[0_0_0_4px_rgba(201,150,63,0.18)]";
 
-export default function PriceFilter({ currency, setCurrency, minPrice, setMinPrice, maxPrice, setMaxPrice }) {
+// nudge: a number that goes up when the page wants this switch to glow briefly.
+export default function PriceFilter({ currency, setCurrency, minPrice, setMinPrice, maxPrice, setMaxPrice, nudge = 0 }) {
   const { t } = useLang();
   const unit = t(currency === "USD" ? "price.unitUSD" : "price.unitMMK");
   const pick = (key) => {
@@ -23,7 +24,12 @@ export default function PriceFilter({ currency, setCurrency, minPrice, setMinPri
 
   return (
     <div className="flex items-center gap-2">
-      <div className="flex rounded-xl border border-[#d6bd97]/20 bg-[#090704]/70 p-1" role="group" aria-label={t("price.currency")}>
+      <div
+        key={`nudge${nudge}`}
+        className={`flex rounded-xl border border-[#d6bd97]/20 bg-[#090704]/70 p-1 ${nudge ? "price-nudge" : ""}`}
+        role="group"
+        aria-label={t("price.currency")}
+      >
         {OPTIONS.map((o) => (
           <button
             key={o.key}
@@ -31,7 +37,7 @@ export default function PriceFilter({ currency, setCurrency, minPrice, setMinPri
             aria-pressed={currency === o.key}
             onClick={() => pick(o.key)}
             className={`h-8 min-w-9 rounded-lg px-2.5 text-xs font-semibold transition-colors ${
-              currency === o.key ? "bg-[#c9963f]/20 text-[#f4e6cd]" : "text-[#f4e6cd]/45 hover:bg-[#c9963f]/10 hover:text-[#d6bd97]"
+              currency === o.key ? "chip-on" : "border border-transparent text-[#f4e6cd]/45 hover:bg-[#c9963f]/10 hover:text-[#d6bd97]"
             }`}
           >
             {o.key === "all" ? t(o.label) : o.label}

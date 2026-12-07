@@ -47,12 +47,14 @@ export default function BrowseHeader({ show, icon: Icon, eyebrow, title, subtitl
 
         <div className="mt-3 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-4">
-            <span
-              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#d6bd97]/30 shadow-[0_10px_30px_rgba(143,119,75,0.35)] sm:h-16 sm:w-16"
-              style={{ background: "linear-gradient(135deg,#3a2a14 0%,#8f774b 55%,#c9963f 100%)" }}
-              aria-hidden="true"
-            >
-              <Icon className="h-7 w-7 text-[#f4e6cd] sm:h-8 sm:w-8" />
+            {/* Pixel tile, like the CampusHub mark (19-2a+) */}
+            <span className="px-clip shrink-0 bg-[#0d0b07] p-[3px]" style={{ "--px": "5px" }} aria-hidden="true">
+              <span
+                className="px-clip flex h-[50px] w-[50px] items-center justify-center bg-[#2a2114] shadow-[inset_0_-4px_0_#17120a,inset_0_3px_0_rgba(255,255,255,0.08)] sm:h-[58px] sm:w-[58px]"
+                style={{ "--px": "4px" }}
+              >
+                <Icon className="h-7 w-7 text-[#e8c88f] sm:h-8 sm:w-8" />
+              </span>
             </span>
             <div className="min-w-0">
               <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#d6bd97]/60">{eyebrow}</p>
@@ -65,7 +67,7 @@ export default function BrowseHeader({ show, icon: Icon, eyebrow, title, subtitl
 
           <Link
             to={cta.to}
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#8f774b] to-[#c9963f] px-5 text-sm font-bold uppercase tracking-[0.06em] text-[#f4e6cd] shadow-[0_8px_24px_rgba(143,119,75,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:from-[#9c8352] hover:to-[#d6a24a] hover:shadow-[0_12px_28px_rgba(143,119,75,0.45)]"
+            className="btn-quiet h-11 shrink-0 rounded-2xl px-5 text-sm"
           >
             <HiOutlinePlusCircle className="h-4 w-4" /> {cta.label}
           </Link>

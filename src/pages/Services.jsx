@@ -19,7 +19,8 @@ import { SERVICE_CATEGORIES, serviceCategoryEmoji, serviceCategoryLabel } from "
 import { saveIdFor, toggleSave } from "../utils/saves";
 import PriceFilter from "../components/PriceFilter";
 import BrowseHeader from "../components/BrowseHeader";
-import { NewBadge, PostRow, ResultsBar } from "../components/BrowseControls";
+import { CategoryTab, NewBadge, PostRow, ResultsBar } from "../components/BrowseControls";
+import MascotEmpty from "../components/MascotEmpty";
 import QuickView from "../components/QuickView";
 import { isNewPost, sortPosts, useBrowseView } from "../utils/browse";
 import { currencyOf, formatPostPrice } from "../utils/postDetails";
@@ -51,6 +52,7 @@ export default function Services() {
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [sort, setSort] = useState("newest");
+  const [nudge, setNudge] = useState(0); // flashes the Ks/$ switch (19-2a+)
   const [quickId, setQuickId] = useState(null);
   const quickItem = quickId ? services.find((x) => x.id === quickId) : null;
   const openQuick = (e, id) => {
@@ -248,6 +250,7 @@ export default function Services() {
                 setMinPrice={setMinPrice}
                 maxPrice={maxPrice}
                 setMaxPrice={setMaxPrice}
+                nudge={nudge}
               />
             </div>
 
@@ -255,17 +258,9 @@ export default function Services() {
               {TABS.map((tab0) => {
                 const active = tab === tab0.key;
                 return (
-                  <button
-                    key={tab0.key}
-                    onClick={() => setTab(tab0.key)}
-                    className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c9963f]/60 ${
-                      active
-                        ? "bg-gradient-to-r from-[#8f774b] to-[#c9963f] text-[#f4e6cd]"
-                        : "border border-white/10 bg-white/[0.04] text-[#f4e6cd]/70 hover:border-[#c9963f]/40 hover:text-[#f4e6cd]"
-                    }`}
-                  >
+                  <CategoryTab key={tab0.key} active={active} onClick={() => setTab(tab0.key)}>
                     {t(tab0.label)}
-                  </button>
+                  </CategoryTab>
                 );
               })}
               {hasActiveFilters && (
@@ -294,30 +289,27 @@ export default function Services() {
             <p className="mt-1 max-w-[260px] text-sm text-white/40">{t("browse.loadErrBody")}</p>
           </div>
         ) : services.length === 0 ? (
-          <div className={`${card} flex flex-col items-center px-4 py-16 text-center`}>
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06]">
-              <HiOutlineWrenchScrewdriver className="h-6 w-6 text-[#d6bd97]" />
-            </div>
-            <h3 className="mt-4 text-lg font-semibold text-white" style={inter}>{t("svc.empty")}</h3>
+          <div className={`${card} flex flex-col items-center px-4 py-12 text-center`}>
+            <MascotEmpty bubble={t("empty.bubbleEmpty")}>
+            <h3 className="mt-3 text-lg font-semibold text-white" style={inter}>{t("svc.empty")}</h3>
             <p className="mt-1 max-w-[280px] text-sm text-[#f4e6cd]/45">{t("svc.emptyBody")}</p>
             <Link
               to="/services/new"
-              className="mt-5 inline-flex h-10 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#8f774b] to-[#c9963f] px-5 text-sm font-bold uppercase tracking-[0.06em] text-[#f4e6cd] shadow-[0_8px_24px_rgba(143,119,75,0.3)] transition-all duration-200 hover:-translate-y-0.5"
+              className="btn-quiet mt-5 h-10 rounded-2xl px-5 text-sm"
             >
               <HiOutlinePlusCircle className="h-4 w-4" /> {t("nav.offerService")}
             </Link>
+            </MascotEmpty>
           </div>
         ) : filtered.length === 0 ? (
-          <div className={`${card} flex flex-col items-center px-4 py-16 text-center`}>
-            <HiOutlineMagnifyingGlass className="h-6 w-6 text-[#f4e6cd]/40" />
-            <h3 className="mt-4 text-lg font-semibold text-white" style={inter}>{t("browse.noMatches")}</h3>
-            <p className="mt-1 max-w-[280px] text-sm text-[#f4e6cd]/45">{t("browse.noMatchesBody")}</p>
-            <button
-              onClick={clearFilters}
-              className="mt-5 inline-flex h-10 items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.05] px-5 text-sm font-semibold text-white/75 transition-all duration-200 hover:bg-white/[0.09] hover:text-white"
-            >
-              {t("browse.clearFilters")}
-            </button>
+          <div className={`${card} flex flex-col items-center px-4 py-12 text-center`}>
+            <MascotEmpty bubble={t("empty.bubbleNoMatch")}>
+              <h3 className="mt-3 text-lg font-semibold text-white" style={inter}>{t("browse.noMatches")}</h3>
+              <p className="mt-1 max-w-[280px] text-sm text-[#f4e6cd]/45">{t("browse.noMatchesBody")}</p>
+              <button onClick={clearFilters} className="btn-quiet mt-5 h-10 rounded-2xl px-5 text-sm">
+                {t("browse.clearFilters")}
+              </button>
+            </MascotEmpty>
           </div>
         ) : (
           <>
@@ -327,6 +319,7 @@ export default function Services() {
               sort={sort}
               setSort={setSort}
               priceSortable={currencyFilter !== "all"}
+              onNeedCurrency={() => setNudge((n) => n + 1)}
               view={view}
               setView={setView}
             />
@@ -457,11 +450,10 @@ function ServiceCard({ service, provider, saved, onToggleSave, index, show, onQu
           </div>
         )}
 
-        {isNewPost(service) && <NewBadge className="absolute left-2 top-2" />}
+        {isNewPost(service) && <NewBadge className="absolute left-2 top-2 z-[2]" />}
 
-        <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2.5 py-1 text-xs font-bold text-[#f4e6cd] backdrop-blur-sm">
-          {formatPostPrice(service)}
-        </span>
+        <span aria-hidden="true" className="px-shine" />
+        <span className="price-tag z-[2]">{formatPostPrice(service)}</span>
 
         <button
           type="button"

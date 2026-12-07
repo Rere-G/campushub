@@ -13,7 +13,7 @@ const LANG_OPTIONS = [
 ];
 
 // A tiny pixel-art arrow, like the cursor in an old game menu.
-function PixelCursor() {
+export function PixelCursor() {
   return (
     <svg className="animate-pixel-blink h-[10px] w-[6px] shrink-0" viewBox="0 0 3 5" shapeRendering="crispEdges" aria-hidden="true">
       <rect x="0" y="0" width="1" height="5" fill="currentColor" />

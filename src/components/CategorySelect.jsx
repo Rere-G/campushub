@@ -100,15 +100,24 @@ export default function CategorySelect({ value, onChange, options, inputClass, l
                 type="button"
                 role="option"
                 aria-selected={o.key === value}
+                aria-disabled={o.disabled || undefined}
                 onClick={() => {
-                  onChange(o.key);
+                  // A disabled option still closes the list and can point the user
+                  // at what to do first (o.onDisabledPick).
+                  if (o.disabled) o.onDisabledPick?.();
+                  else onChange(o.key);
                   setOpen(false);
                 }}
                 className={`block w-full px-4 py-2.5 text-left text-sm transition-colors ${
-                  o.key === value ? "bg-[#c9963f]/15 text-[#d6bd97]" : "text-[#f4e6cd]/85 hover:bg-[#c9963f]/10 hover:text-[#d6bd97]"
+                  o.disabled
+                    ? "cursor-not-allowed text-[#f4e6cd]/30"
+                    : o.key === value
+                    ? "bg-[#c9963f]/15 text-[#d6bd97]"
+                    : "text-[#f4e6cd]/85 hover:bg-[#c9963f]/10 hover:text-[#d6bd97]"
                 }`}
               >
                 {o.label}
+                {o.disabled && o.hint && <span className="mt-0.5 block text-[11px] text-[#d6bd97]/55">{o.hint}</span>}
               </button>
             ))}
           </div>,
