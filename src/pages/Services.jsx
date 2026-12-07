@@ -23,29 +23,18 @@ import { NewBadge, PostRow, ResultsBar } from "../components/BrowseControls";
 import QuickView from "../components/QuickView";
 import { isNewPost, sortPosts, useBrowseView } from "../utils/browse";
 import { currencyOf, formatPostPrice } from "../utils/postDetails";
+import { useLang } from "../i18n/LanguageContext";
+import { timeAgo } from "../i18n/time";
 
 const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
 
-const timeAgo = (date) => {
-  if (!date) return "";
-  const secs = Math.floor((Date.now() - date.getTime()) / 1000);
-  if (secs < 60) return "just now";
-  const mins = Math.floor(secs / 60);
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  const days = Math.floor(hrs / 24);
-  if (days < 30) return `${days}d ago`;
-  const months = Math.floor(days / 30);
-  if (months < 12) return `${months}mo ago`;
-  return `${Math.floor(months / 12)}y ago`;
-};
-
-const TABS = [{ key: "all", label: "All" }, ...SERVICE_CATEGORIES];
+// Tab labels are translation keys: "browse.all" and each category.
+const TABS = [{ key: "all", label: "browse.all" }, ...SERVICE_CATEGORIES.map((c) => ({ key: c.key, label: `scat.${c.key}` }))];
 
 export default function Services() {
-  usePageTitle("Services");
+  const { t } = useLang();
+  usePageTitle(t("nav.services"));
   const navigate = useNavigate();
   const [show, setShow] = useState(false);
   const [uid, setUid] = useState(null);
@@ -194,7 +183,7 @@ export default function Services() {
         else next.delete(serviceId);
         return next;
       });
-      toast("Couldn't update saved — try again.", false);
+      toast(t("browse.saveErr"), false);
     }
   };
 
@@ -222,16 +211,16 @@ export default function Services() {
         <BrowseHeader
           show={show}
           icon={HiOutlineWrenchScrewdriver}
-          eyebrow="Student services"
-          title="Services"
-          subtitle="Find tutoring, repairs, design and more from students on campus."
+          eyebrow={t("svc.eyebrow")}
+          title={t("nav.services")}
+          subtitle={t("svc.subtitle")}
           loading={loading}
           stats={[
-            { label: "Services offered", value: services.length },
-            { label: "Student providers", value: providerCount },
-            { label: "Posted today", value: postedToday },
+            { label: t("svc.statOffered"), value: services.length },
+            { label: t("svc.statProviders"), value: providerCount },
+            { label: t("mkt.statToday"), value: postedToday },
           ]}
-          cta={{ to: "/services/new", label: "Offer a service" }}
+          cta={{ to: "/services/new", label: t("nav.offerService") }}
         />
 
         {/* ── Filters ── */}
@@ -248,7 +237,7 @@ export default function Services() {
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search services or people…"
+                  placeholder={t("svc.search")}
                   className="w-full rounded-2xl border border-[#d6bd97]/20 bg-[#090704]/70 py-3 pl-11 pr-4 text-sm text-[#f4e6cd] placeholder:text-white/30 outline-none transition focus:border-[#c9963f] focus:shadow-[0_0_0_4px_rgba(201,150,63,0.18)]"
                 />
               </div>
@@ -263,19 +252,19 @@ export default function Services() {
             </div>
 
             <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {TABS.map((t) => {
-                const active = tab === t.key;
+              {TABS.map((tab0) => {
+                const active = tab === tab0.key;
                 return (
                   <button
-                    key={t.key}
-                    onClick={() => setTab(t.key)}
+                    key={tab0.key}
+                    onClick={() => setTab(tab0.key)}
                     className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c9963f]/60 ${
                       active
                         ? "bg-gradient-to-r from-[#8f774b] to-[#c9963f] text-[#f4e6cd]"
                         : "border border-white/10 bg-white/[0.04] text-[#f4e6cd]/70 hover:border-[#c9963f]/40 hover:text-[#f4e6cd]"
                     }`}
                   >
-                    {t.label}
+                    {t(tab0.label)}
                   </button>
                 );
               })}
@@ -284,7 +273,7 @@ export default function Services() {
                   onClick={clearFilters}
                   className="ml-1 inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium text-[#f4e6cd]/50 transition-colors hover:text-[#f4e6cd]"
                 >
-                  <HiOutlineXMark className="h-3.5 w-3.5" /> Clear
+                  <HiOutlineXMark className="h-3.5 w-3.5" /> {t("browse.clear")}
                 </button>
               )}
             </div>
@@ -301,33 +290,33 @@ export default function Services() {
         ) : loadErr ? (
           <div className={`${card} flex flex-col items-center px-4 py-14 text-center`}>
             <HiOutlineExclamationTriangle className="h-6 w-6 text-red-300/70" />
-            <p className="mt-3 text-sm font-semibold text-white/70">Couldn't load services</p>
-            <p className="mt-1 max-w-[260px] text-sm text-white/40">Check your connection and refresh the page.</p>
+            <p className="mt-3 text-sm font-semibold text-white/70">{t("svc.loadErr")}</p>
+            <p className="mt-1 max-w-[260px] text-sm text-white/40">{t("browse.loadErrBody")}</p>
           </div>
         ) : services.length === 0 ? (
           <div className={`${card} flex flex-col items-center px-4 py-16 text-center`}>
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06]">
               <HiOutlineWrenchScrewdriver className="h-6 w-6 text-[#d6bd97]" />
             </div>
-            <h3 className="mt-4 text-lg font-semibold text-white" style={inter}>No services yet</h3>
-            <p className="mt-1 max-w-[280px] text-sm text-[#f4e6cd]/45">Be the first to offer something to other students.</p>
+            <h3 className="mt-4 text-lg font-semibold text-white" style={inter}>{t("svc.empty")}</h3>
+            <p className="mt-1 max-w-[280px] text-sm text-[#f4e6cd]/45">{t("svc.emptyBody")}</p>
             <Link
               to="/services/new"
               className="mt-5 inline-flex h-10 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#8f774b] to-[#c9963f] px-5 text-sm font-bold uppercase tracking-[0.06em] text-[#f4e6cd] shadow-[0_8px_24px_rgba(143,119,75,0.3)] transition-all duration-200 hover:-translate-y-0.5"
             >
-              <HiOutlinePlusCircle className="h-4 w-4" /> Offer a service
+              <HiOutlinePlusCircle className="h-4 w-4" /> {t("nav.offerService")}
             </Link>
           </div>
         ) : filtered.length === 0 ? (
           <div className={`${card} flex flex-col items-center px-4 py-16 text-center`}>
             <HiOutlineMagnifyingGlass className="h-6 w-6 text-[#f4e6cd]/40" />
-            <h3 className="mt-4 text-lg font-semibold text-white" style={inter}>No matches</h3>
-            <p className="mt-1 max-w-[280px] text-sm text-[#f4e6cd]/45">Try a different search or widen your filters.</p>
+            <h3 className="mt-4 text-lg font-semibold text-white" style={inter}>{t("browse.noMatches")}</h3>
+            <p className="mt-1 max-w-[280px] text-sm text-[#f4e6cd]/45">{t("browse.noMatchesBody")}</p>
             <button
               onClick={clearFilters}
               className="mt-5 inline-flex h-10 items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.05] px-5 text-sm font-semibold text-white/75 transition-all duration-200 hover:bg-white/[0.09] hover:text-white"
             >
-              Clear filters
+              {t("browse.clearFilters")}
             </button>
           </div>
         ) : (
@@ -374,14 +363,14 @@ export default function Services() {
                   }
                   title={service.title}
                   price={formatPostPrice(service)}
-                  tags={[serviceCategoryLabel(service.category), service.negotiable ? "Negotiable" : ""].filter(Boolean)}
+                  tags={[serviceCategoryLabel(service.category, t), service.negotiable ? t("browse.negotiable") : ""].filter(Boolean)}
                   person={profiles[service.providerId]}
-                  time={timeAgo(service.createdAt?.toDate?.())}
+                  time={timeAgo(service.createdAt?.toDate?.(), t)}
                   isNew={isNewPost(service)}
                   saved={savedIds.has(service.id)}
                   onToggleSave={(e) => handleToggleSave(e, service.id)}
                   onQuickView={(e) => openQuick(e, service.id)}
-                  saveLabel="Save service"
+                  saveLabel={t("svc.saveService")}
                 />
                 ))}
               </div>
@@ -398,7 +387,7 @@ export default function Services() {
           uid={uid}
           saved={savedIds.has(quickItem.id)}
           onToggleSave={(e) => handleToggleSave(e, quickItem.id)}
-          time={timeAgo(quickItem.createdAt?.toDate?.())}
+          time={timeAgo(quickItem.createdAt?.toDate?.(), t)}
           onClose={closeQuick}
         />
       )}
@@ -433,9 +422,10 @@ export default function Services() {
 // directly under the media), the service title and category follow.
 // A service with no photo gets a big category emoji on a warm gradient.
 function ServiceCard({ service, provider, saved, onToggleSave, index, show, onQuickView }) {
+  const { t } = useLang();
   const photo = service.photos && service.photos[0];
   const delay = Math.min(index, 11) * 35;
-  const name = provider?.name || "Student";
+  const name = provider?.name || t("nav.student");
   const initial = (provider?.name || "?").trim().charAt(0).toUpperCase() || "?";
 
   return (
@@ -476,7 +466,7 @@ function ServiceCard({ service, provider, saved, onToggleSave, index, show, onQu
         <button
           type="button"
           onClick={(e) => onToggleSave(e, service.id)}
-          aria-label={saved ? "Remove from saved" : "Save service"}
+          aria-label={saved ? t("browse.removeSaved") : t("svc.saveService")}
           aria-pressed={saved}
           className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-all duration-150 hover:scale-110 hover:bg-black/70"
         >
@@ -486,8 +476,8 @@ function ServiceCard({ service, provider, saved, onToggleSave, index, show, onQu
         <button
           type="button"
           onClick={(e) => onQuickView(e, service.id)}
-          aria-label={`Quick view: ${service.title}`}
-          title="Quick view"
+          aria-label={t("browse.quickViewOf", { title: service.title })}
+          title={t("browse.quickView")}
           className="absolute right-2 top-12 flex h-8 w-8 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-all duration-150 hover:scale-110 hover:bg-black/70 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
         >
           <HiOutlineEye className="h-4 w-4" />
@@ -504,14 +494,14 @@ function ServiceCard({ service, provider, saved, onToggleSave, index, show, onQu
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-white">{name}</p>
-            <p className="truncate text-xs text-[#f4e6cd]/45">{serviceCategoryLabel(service.category)}</p>
+            <p className="truncate text-xs text-[#f4e6cd]/45">{serviceCategoryLabel(service.category, t)}</p>
           </div>
-          <span className="shrink-0 self-start text-[10px] text-[#f4e6cd]/35">{timeAgo(service.createdAt?.toDate?.())}</span>
+          <span className="shrink-0 self-start text-[10px] text-[#f4e6cd]/35">{timeAgo(service.createdAt?.toDate?.(), t)}</span>
         </div>
         <h3 className="line-clamp-2 text-sm font-medium leading-snug text-[#f4e6cd]/85" style={inter}>{service.title}</h3>
         {service.negotiable && (
           <div className="flex">
-            <Tag>Negotiable</Tag>
+            <Tag>{t("browse.negotiable")}</Tag>
           </div>
         )}
       </div>

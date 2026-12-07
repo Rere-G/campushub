@@ -2,17 +2,20 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { HiOutlineFlag, HiFlag, HiOutlineXMark } from "react-icons/hi2";
 import { REPORT_NOTE_MAX, REPORT_REASONS, hasReported, submitReport } from "../utils/reports";
+import { useLang } from "../i18n/LanguageContext";
 
 const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
+// Which word set to use for each thing that can be reported.
 const NOUN = { listing: "listing", service: "service", comment: "comment", message: "chat" };
 
 // The pop-up form. Rendered through a portal into document.body so no
 // parent card's overflow-hidden can clip it. Defined at module scope so it
 // never remounts when the page re-renders. Also used by the chat page
 // (stage 15h): `preview` shows the message being reported, `subtitle`
-// replaces the default privacy line.
+// replaces the default privacy line. noun: listing | service | comment | chat.
 export function ReportDialog({ noun, onClose, onSubmit, preview = null, subtitle = "" }) {
+  const { t } = useLang();
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
   const [sending, setSending] = useState(false);
@@ -66,17 +69,17 @@ export function ReportDialog({ noun, onClose, onSubmit, preview = null, subtitle
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 id="report-title" className="text-lg font-semibold text-white" style={inter}>
-              Report this {noun}
+              {t(`report.title.${noun}`)}
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-[#f4e6cd]/50">
-              {subtitle || "Only CampusHub admins see reports. The poster isn't told who reported them."}
+              {subtitle || t("report.privacy")}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             disabled={sending}
-            aria-label="Close"
+            aria-label={t("nav.close")}
             className="rounded-lg p-1 text-[#f4e6cd]/40 transition-colors hover:bg-white/[0.06] hover:text-white"
           >
             <HiOutlineXMark className="h-5 w-5" />
@@ -91,7 +94,7 @@ export function ReportDialog({ noun, onClose, onSubmit, preview = null, subtitle
         )}
 
         <fieldset className="mt-4 space-y-2">
-          <legend className="sr-only">Reason</legend>
+          <legend className="sr-only">{t("report.reason")}</legend>
           {REPORT_REASONS.map((r, i) => {
             const active = reason === r.key;
             return (
@@ -111,8 +114,8 @@ export function ReportDialog({ noun, onClose, onSubmit, preview = null, subtitle
                   className="mt-1 accent-[#c9963f]"
                 />
                 <span>
-                  <span className="block text-sm font-medium text-[#f4e6cd]">{r.label}</span>
-                  <span className="block text-[11px] text-[#f4e6cd]/40">{r.hint}</span>
+                  <span className="block text-sm font-medium text-[#f4e6cd]">{t(`report.r.${r.key}`)}</span>
+                  <span className="block text-[11px] text-[#f4e6cd]/40">{t(`report.r.${r.key}.hint`)}</span>
                 </span>
               </label>
             );
@@ -120,7 +123,7 @@ export function ReportDialog({ noun, onClose, onSubmit, preview = null, subtitle
         </fieldset>
 
         <label htmlFor="report-note" className="mt-4 block text-xs font-medium text-[#f4e6cd]/60">
-          Note {needsNote ? "(required)" : "(optional)"}
+          {t("report.note")} {needsNote ? t("report.required") : t("report.optional")}
         </label>
         <textarea
           id="report-note"
@@ -128,7 +131,7 @@ export function ReportDialog({ noun, onClose, onSubmit, preview = null, subtitle
           onChange={(e) => setNote(e.target.value)}
           maxLength={REPORT_NOTE_MAX}
           rows={3}
-          placeholder="Anything that helps an admin understand the problem"
+          placeholder={t("report.notePh")}
           className="mt-1.5 w-full resize-none rounded-2xl border border-[#d6bd97]/20 bg-[#090704]/70 px-4 py-3 text-sm text-[#f4e6cd] placeholder:text-white/30 outline-none transition focus:border-[#c9963f] focus:shadow-[0_0_0_4px_rgba(201,150,63,0.18)]"
         />
         <p className="mt-1 text-right text-[11px] tabular-nums text-[#f4e6cd]/35">
@@ -148,14 +151,14 @@ export function ReportDialog({ noun, onClose, onSubmit, preview = null, subtitle
             disabled={sending}
             className="inline-flex h-10 items-center rounded-xl border border-white/10 bg-white/[0.05] px-4 text-sm font-semibold text-white/75 transition-all hover:bg-white/[0.09] hover:text-white"
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
             disabled={!canSend}
             className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-[#8f774b] to-[#c9963f] px-5 text-sm font-bold text-[#f4e6cd] transition-all hover:-translate-y-0.5 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <HiOutlineFlag className="h-4 w-4" /> {sending ? "Sending…" : "Send report"}
+            <HiOutlineFlag className="h-4 w-4" /> {sending ? t("login.sending") : t("report.send")}
           </button>
         </div>
       </form>
@@ -179,9 +182,10 @@ export default function ReportButton({
   variant = "link",
   onReported,
 }) {
+  const { t } = useLang();
   const [open, setOpen] = useState(false);
   const [reported, setReported] = useState(false);
-  const noun = NOUN[targetType] || "post";
+  const noun = NOUN[targetType] || "listing";
 
   // The page-level button checks up front so it can say "Reported" right
   // away. Comment flags check only when clicked, to avoid one read per comment.
@@ -202,7 +206,7 @@ export default function ReportButton({
       try {
         if (await hasReported(uid, itemId, commentId)) {
           setReported(true);
-          onReported?.("You've already reported this comment.");
+          onReported?.(t("report.already.comment"));
           return;
         }
       } catch (err) {
@@ -218,7 +222,7 @@ export default function ReportButton({
       await submitReport({ uid, targetType, itemType, itemId, commentId, targetOwnerId, reason, note });
       setReported(true);
       setOpen(false);
-      onReported?.("Thanks. An admin will review your report.");
+      onReported?.(t("report.thanks"));
       return null;
     } catch (err) {
       console.error("Report failed:", err);
@@ -227,13 +231,13 @@ export default function ReportButton({
         if (await hasReported(uid, itemId, commentId)) {
           setReported(true);
           setOpen(false);
-          onReported?.(`You've already reported this ${noun}.`);
+          onReported?.(t(`report.already.${noun}`));
           return null;
         }
       } catch {
         // fall through to the generic message
       }
-      return "Couldn't send your report. Please try again.";
+      return t("report.err");
     }
   };
 
@@ -246,8 +250,8 @@ export default function ReportButton({
           type="button"
           onClick={handleOpen}
           disabled={reported}
-          aria-label={reported ? "Comment reported" : "Report comment"}
-          title={reported ? "Reported" : "Report"}
+          aria-label={reported ? t("report.commentReported") : t("report.reportComment")}
+          title={reported ? t("report.reported") : t("report.report")}
           className={`rounded-lg p-1 transition-colors ${
             reported ? "cursor-default text-[#d6bd97]/60" : "text-[#f4e6cd]/30 hover:bg-white/[0.06] hover:text-[#d6bd97]"
           }`}
@@ -270,7 +274,7 @@ export default function ReportButton({
         }`}
       >
         {reported ? <HiFlag className="h-3.5 w-3.5" /> : <HiOutlineFlag className="h-3.5 w-3.5" />}
-        {reported ? `You reported this ${noun}` : `Report this ${noun}`}
+        {reported ? t(`report.done.${noun}`) : t(`report.title.${noun}`)}
       </button>
       {dialog}
     </>

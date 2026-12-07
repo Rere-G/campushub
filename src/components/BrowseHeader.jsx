@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { HiOutlineArrowLeft, HiOutlinePlusCircle } from "react-icons/hi2";
+import { useLang } from "../i18n/LanguageContext";
 
 const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
@@ -8,6 +9,7 @@ const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 // (no extra Firestore reads), and the main "post" button.
 // stats: [{ label, value }]; value is a number, shown as "–" while loading.
 export default function BrowseHeader({ show, icon: Icon, eyebrow, title, subtitle, stats, loading, cta }) {
+  const { t } = useLang();
   return (
     <header
       className={`relative mb-5 overflow-hidden rounded-[24px] border border-white/[0.08] bg-white/[0.04] shadow-[0_20px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-all duration-700 ${
@@ -40,7 +42,7 @@ export default function BrowseHeader({ show, icon: Icon, eyebrow, title, subtitl
           to="/dashboard"
           className="inline-flex items-center gap-1.5 text-xs font-medium text-[#c9963f] transition-colors hover:text-[#d6bd97]"
         >
-          <HiOutlineArrowLeft className="h-3.5 w-3.5" /> Dashboard
+          <HiOutlineArrowLeft className="h-3.5 w-3.5" /> {t("nav.dashboard")}
         </Link>
 
         <div className="mt-3 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">

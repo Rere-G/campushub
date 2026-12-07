@@ -5,6 +5,9 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { STRINGS } from "../src/i18n/strings.js";
+import { CATEGORIES } from "../src/constants/categories.js";
+import { SERVICE_CATEGORIES } from "../src/constants/serviceCategories.js";
+import { CONDITIONS, POST_MEETUP_SPOTS } from "../src/utils/postDetails.js";
 
 const en = STRINGS.en;
 const my = STRINGS.my;
@@ -30,6 +33,16 @@ for (const f of files) {
     if (!(m[1] in en)) problems.push(`Unknown key t("${m[1]}") in ${f}`);
   }
 }
+
+// Keys built in code from data (categories, conditions, spots, report reasons).
+const dynamic = [
+  ...CATEGORIES.map((c) => `cat.${c.key}`),
+  ...SERVICE_CATEGORIES.map((c) => `scat.${c.key}`),
+  ...CONDITIONS.map((c) => `cond.${c.key}`),
+  ...POST_MEETUP_SPOTS.map((s) => `spot.${s.key}`),
+  ...["scam", "prohibited", "offensive", "spam", "other"].flatMap((r) => [`report.r.${r}`, `report.r.${r}.hint`]),
+];
+for (const k of dynamic) if (!(k in en)) problems.push(`Missing key for data value: ${k}`);
 
 const total = Object.keys(en).length;
 if (problems.length) {

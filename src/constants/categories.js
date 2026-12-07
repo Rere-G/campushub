@@ -11,4 +11,6 @@ export const CATEGORIES = [
   { key: "gaming", label: "🎮 Gaming & Hobbies" },
 ];
 
-export const categoryLabel = (key) => CATEGORIES.find((c) => c.key === key)?.label || key;
+// Pass t (from useLang) for the current language; without it, English.
+export const categoryLabel = (key, t) =>
+  t && CATEGORIES.some((c) => c.key === key) ? t(`cat.${key}`) : CATEGORIES.find((c) => c.key === key)?.label || key;

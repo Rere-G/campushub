@@ -1,38 +1,45 @@
 import { Link } from "react-router-dom";
 import { HiBookmark, HiOutlineBookmark, HiOutlineEye, HiOutlineListBullet, HiOutlineSquares2X2 } from "react-icons/hi2";
 import CategorySelect from "./CategorySelect";
+import { useLang } from "../i18n/LanguageContext";
 
 // Stage 18a-1: shared browse tools for Marketplace and Services —
 // results count, Sort menu, Grid/List switch, "New" badge and list rows.
 
-const SORTS_NEWEST = [{ key: "newest", label: "Newest first" }];
+const SORTS_NEWEST = [{ key: "newest", label: "browse.newest" }];
 const SORTS_ALL = [
   ...SORTS_NEWEST,
-  { key: "price_asc", label: "Price: low to high" },
-  { key: "price_desc", label: "Price: high to low" },
+  { key: "price_asc", label: "browse.priceAsc" },
+  { key: "price_desc", label: "browse.priceDesc" },
 ];
 
 // "12 listings · Sort [Newest first ▾] · [▦][☰]"
+// noun: "listing" | "service". The count is shown bold inside the sentence.
 export function ResultsBar({ count, noun, sort, setSort, priceSortable, view, setView }) {
+  const { t } = useLang();
+  const [before, after = ""] = t(`browse.${noun}.${count === 1 ? "one" : "other"}`).split("{n}");
+  const sorts = (priceSortable ? SORTS_ALL : SORTS_NEWEST).map((o) => ({ ...o, label: t(o.label) }));
   return (
     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
       <p className="text-sm text-[#f4e6cd]/50" aria-live="polite">
-        <span className="font-semibold text-[#f4e6cd]/80">{count}</span> {count === 1 ? noun : `${noun}s`}
+        {before}
+        <span className="font-semibold text-[#f4e6cd]/80">{count}</span>
+        {after}
       </p>
       <div className="flex items-center gap-2">
-        <div className="w-[176px]" title={priceSortable ? undefined : "Pick Ks or $ to sort by price"}>
+        <div className="w-[176px]" title={priceSortable ? undefined : t("browse.pickCurrency")}>
           <CategorySelect
-            label="Sort"
+            label={t("browse.sort")}
             value={sort}
             onChange={setSort}
-            options={priceSortable ? SORTS_ALL : SORTS_NEWEST}
+            options={sorts}
             inputClass="h-9 w-full rounded-xl border border-[#d6bd97]/20 bg-[#090704]/70 px-3 text-xs font-medium text-[#f4e6cd] outline-none transition focus-visible:border-[#c9963f]"
           />
         </div>
-        <div className="flex rounded-xl border border-[#d6bd97]/20 bg-[#090704]/70 p-0.5" role="group" aria-label="Layout">
+        <div className="flex rounded-xl border border-[#d6bd97]/20 bg-[#090704]/70 p-0.5" role="group" aria-label={t("browse.layout")}>
           {[
-            { key: "grid", label: "Grid view", Icon: HiOutlineSquares2X2 },
-            { key: "list", label: "List view", Icon: HiOutlineListBullet },
+            { key: "grid", label: t("browse.grid"), Icon: HiOutlineSquares2X2 },
+            { key: "list", label: t("browse.list"), Icon: HiOutlineListBullet },
           ].map(({ key, label, Icon }) => (
             <button
               key={key}
@@ -55,11 +62,12 @@ export function ResultsBar({ count, noun, sort, setSort, priceSortable, view, se
 }
 
 export function NewBadge({ className = "" }) {
+  const { t } = useLang();
   return (
     <span
       className={`rounded-full border border-[#c9963f]/50 bg-[#0d0b07]/80 whitespace-nowrap px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.1em] text-[#e8c88f] backdrop-blur-sm ${className}`}
     >
-      Just posted
+      {t("browse.justPosted")}
     </span>
   );
 }
@@ -74,6 +82,7 @@ function Tag({ children }) {
 
 // One compact row in List view.
 export function PostRow({ to, photo, fallback, title, price, tags = [], person, time, isNew, saved, onToggleSave, saveLabel, onQuickView }) {
+  const { t } = useLang();
   const initial = (person?.name || "?").trim().charAt(0).toUpperCase() || "?";
   return (
     <Link
@@ -105,7 +114,7 @@ export function PostRow({ to, photo, fallback, title, price, tags = [], person, 
             >
               {person?.photo ? <img src={person.photo} alt="" className="h-full w-full object-cover" /> : initial}
             </span>
-            <span className="truncate">{person?.name || "Student"}</span>
+            <span className="truncate">{person?.name || t("nav.student")}</span>
             <span className="shrink-0 text-[#f4e6cd]/30">· {time}</span>
           </span>
         </div>
@@ -115,8 +124,8 @@ export function PostRow({ to, photo, fallback, title, price, tags = [], person, 
         <button
           type="button"
           onClick={onQuickView}
-          aria-label={`Quick view: ${title}`}
-          title="Quick view"
+          aria-label={t("browse.quickViewOf", { title })}
+          title={t("browse.quickView")}
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 transition-all hover:border-[#c9963f]/40 hover:text-[#d6bd97]"
         >
           <HiOutlineEye className="h-4 w-4" />
@@ -125,7 +134,7 @@ export function PostRow({ to, photo, fallback, title, price, tags = [], person, 
       <button
         type="button"
         onClick={onToggleSave}
-        aria-label={saved ? "Remove from saved" : saveLabel}
+        aria-label={saved ? t("browse.removeSaved") : saveLabel}
         aria-pressed={saved}
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 transition-all hover:border-[#c9963f]/40 hover:text-[#d6bd97]"
       >

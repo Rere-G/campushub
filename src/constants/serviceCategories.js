@@ -11,7 +11,11 @@ export const SERVICE_CATEGORIES = [
   { key: "other", label: "✨ Other" },
 ];
 
-export const serviceCategoryLabel = (key) => SERVICE_CATEGORIES.find((c) => c.key === key)?.label || key;
+// Pass t (from useLang) for the current language; without it, English.
+export const serviceCategoryLabel = (key, t) =>
+  t && SERVICE_CATEGORIES.some((c) => c.key === key)
+    ? t(`scat.${key}`)
+    : SERVICE_CATEGORIES.find((c) => c.key === key)?.label || key;
 
 // The leading emoji of a category's label ("📚 Tutoring & Academic" -> "📚").
 // Used as the big placeholder art on service cards that have no photo.

@@ -23,7 +23,11 @@ export const CONDITIONS = [
   { key: "good", label: "Good" },
   { key: "fair", label: "Fair" },
 ];
-export const conditionLabel = (key) => CONDITIONS.find((c) => c.key === key)?.label || "";
+// Pass t (from useLang) for the current language; without it, English.
+export const conditionLabel = (key, t) => {
+  if (!CONDITIONS.some((c) => c.key === key)) return "";
+  return t ? t(`cond.${key}`) : CONDITIONS.find((c) => c.key === key).label;
+};
 
 // The same public campus spots as chat meetups, plus "Flexible".
 export const POST_MEETUP_SPOTS = [
@@ -34,4 +38,7 @@ export const POST_MEETUP_SPOTS = [
   { key: "main_gate", label: "Main Gate" },
   { key: "sports_centre", label: "Sports Centre" },
 ];
-export const meetupLabel = (key) => POST_MEETUP_SPOTS.find((s) => s.key === key)?.label || "";
+export const meetupLabel = (key, t) => {
+  if (!POST_MEETUP_SPOTS.some((s) => s.key === key)) return "";
+  return t ? t(`spot.${key}`) : POST_MEETUP_SPOTS.find((s) => s.key === key).label;
+};

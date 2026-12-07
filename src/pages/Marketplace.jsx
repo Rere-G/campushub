@@ -23,29 +23,18 @@ import { NewBadge, PostRow, ResultsBar } from "../components/BrowseControls";
 import QuickView from "../components/QuickView";
 import { isNewPost, sortPosts, useBrowseView } from "../utils/browse";
 import { conditionLabel, currencyOf, formatPostPrice } from "../utils/postDetails";
+import { useLang } from "../i18n/LanguageContext";
+import { timeAgo } from "../i18n/time";
 
 const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
 
-const timeAgo = (date) => {
-  if (!date) return "";
-  const secs = Math.floor((Date.now() - date.getTime()) / 1000);
-  if (secs < 60) return "just now";
-  const mins = Math.floor(secs / 60);
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  const days = Math.floor(hrs / 24);
-  if (days < 30) return `${days}d ago`;
-  const months = Math.floor(days / 30);
-  if (months < 12) return `${months}mo ago`;
-  return `${Math.floor(months / 12)}y ago`;
-};
-
-const TABS = [{ key: "all", label: "All" }, ...CATEGORIES];
+// Tab labels are translation keys: "browse.all" and each category.
+const TABS = [{ key: "all", label: "browse.all" }, ...CATEGORIES.map((c) => ({ key: c.key, label: `cat.${c.key}` }))];
 
 export default function Marketplace() {
-  usePageTitle("Marketplace");
+  const { t } = useLang();
+  usePageTitle(t("nav.marketplace"));
   const navigate = useNavigate();
   const [show, setShow] = useState(false);
   const [uid, setUid] = useState(null);
@@ -187,7 +176,7 @@ export default function Marketplace() {
         else next.delete(listingId);
         return next;
       });
-      toast("Couldn't update saved — try again.", false);
+      toast(t("browse.saveErr"), false);
     }
   };
 
@@ -216,16 +205,16 @@ export default function Marketplace() {
         <BrowseHeader
           show={show}
           icon={HiOutlineShoppingBag}
-          eyebrow="Campus marketplace"
-          title="Marketplace"
-          subtitle="Buy and sell with fellow students on campus."
+          eyebrow={t("mkt.eyebrow")}
+          title={t("nav.marketplace")}
+          subtitle={t("mkt.subtitle")}
           loading={loading}
           stats={[
-            { label: "Listings for sale", value: listings.length },
-            { label: "Posted today", value: postedToday },
-            { label: "Saved by you", value: savedIds.size },
+            { label: t("mkt.statListings"), value: listings.length },
+            { label: t("mkt.statToday"), value: postedToday },
+            { label: t("mkt.statSaved"), value: savedIds.size },
           ]}
-          cta={{ to: "/marketplace/new", label: "Post an item" }}
+          cta={{ to: "/marketplace/new", label: t("mkt.cta") }}
         />
 
         {/* ── Filters ── */}
@@ -242,7 +231,7 @@ export default function Marketplace() {
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search listings…"
+                  placeholder={t("mkt.search")}
                   className="w-full rounded-2xl border border-[#d6bd97]/20 bg-[#090704]/70 py-3 pl-11 pr-4 text-sm text-[#f4e6cd] placeholder:text-white/30 outline-none transition focus:border-[#c9963f] focus:shadow-[0_0_0_4px_rgba(201,150,63,0.18)]"
                 />
               </div>
@@ -257,19 +246,19 @@ export default function Marketplace() {
             </div>
 
             <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {TABS.map((t) => {
-                const active = tab === t.key;
+              {TABS.map((tab0) => {
+                const active = tab === tab0.key;
                 return (
                   <button
-                    key={t.key}
-                    onClick={() => setTab(t.key)}
+                    key={tab0.key}
+                    onClick={() => setTab(tab0.key)}
                     className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c9963f]/60 ${
                       active
                         ? "bg-gradient-to-r from-[#8f774b] to-[#c9963f] text-[#f4e6cd]"
                         : "border border-white/10 bg-white/[0.04] text-[#f4e6cd]/70 hover:border-[#c9963f]/40 hover:text-[#f4e6cd]"
                     }`}
                   >
-                    {t.label}
+                    {t(tab0.label)}
                   </button>
                 );
               })}
@@ -278,7 +267,7 @@ export default function Marketplace() {
                   onClick={clearFilters}
                   className="ml-1 inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium text-[#f4e6cd]/50 transition-colors hover:text-[#f4e6cd]"
                 >
-                  <HiOutlineXMark className="h-3.5 w-3.5" /> Clear
+                  <HiOutlineXMark className="h-3.5 w-3.5" /> {t("browse.clear")}
                 </button>
               )}
             </div>
@@ -295,33 +284,33 @@ export default function Marketplace() {
         ) : loadErr ? (
           <div className={`${card} flex flex-col items-center px-4 py-14 text-center`}>
             <HiOutlineExclamationTriangle className="h-6 w-6 text-red-300/70" />
-            <p className="mt-3 text-sm font-semibold text-white/70">Couldn't load listings</p>
-            <p className="mt-1 max-w-[260px] text-sm text-white/40">Check your connection and refresh the page.</p>
+            <p className="mt-3 text-sm font-semibold text-white/70">{t("mkt.loadErr")}</p>
+            <p className="mt-1 max-w-[260px] text-sm text-white/40">{t("browse.loadErrBody")}</p>
           </div>
         ) : listings.length === 0 ? (
           <div className={`${card} flex flex-col items-center px-4 py-16 text-center`}>
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06]">
               <HiOutlineShoppingBag className="h-6 w-6 text-[#d6bd97]" />
             </div>
-            <h3 className="mt-4 text-lg font-semibold text-white" style={inter}>No listings yet</h3>
-            <p className="mt-1 max-w-[280px] text-sm text-[#f4e6cd]/45">Be the first to post something for sale.</p>
+            <h3 className="mt-4 text-lg font-semibold text-white" style={inter}>{t("mkt.empty")}</h3>
+            <p className="mt-1 max-w-[280px] text-sm text-[#f4e6cd]/45">{t("mkt.emptyBody")}</p>
             <Link
               to="/marketplace/new"
               className="mt-5 inline-flex h-10 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#8f774b] to-[#c9963f] px-5 text-sm font-bold uppercase tracking-[0.06em] text-[#f4e6cd] shadow-[0_8px_24px_rgba(143,119,75,0.3)] transition-all duration-200 hover:-translate-y-0.5"
             >
-              <HiOutlinePlusCircle className="h-4 w-4" /> Post an item
+              <HiOutlinePlusCircle className="h-4 w-4" /> {t("mkt.cta")}
             </Link>
           </div>
         ) : filtered.length === 0 ? (
           <div className={`${card} flex flex-col items-center px-4 py-16 text-center`}>
             <HiOutlineMagnifyingGlass className="h-6 w-6 text-[#f4e6cd]/40" />
-            <h3 className="mt-4 text-lg font-semibold text-white" style={inter}>No matches</h3>
-            <p className="mt-1 max-w-[280px] text-sm text-[#f4e6cd]/45">Try a different search or widen your filters.</p>
+            <h3 className="mt-4 text-lg font-semibold text-white" style={inter}>{t("browse.noMatches")}</h3>
+            <p className="mt-1 max-w-[280px] text-sm text-[#f4e6cd]/45">{t("browse.noMatchesBody")}</p>
             <button
               onClick={clearFilters}
               className="mt-5 inline-flex h-10 items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.05] px-5 text-sm font-semibold text-white/75 transition-all duration-200 hover:bg-white/[0.09] hover:text-white"
             >
-              Clear filters
+              {t("browse.clearFilters")}
             </button>
           </div>
         ) : (
@@ -364,14 +353,14 @@ export default function Marketplace() {
                   }
                   title={listing.title}
                   price={formatPostPrice(listing)}
-                  tags={[conditionLabel(listing.condition), listing.negotiable ? "Negotiable" : ""].filter(Boolean)}
+                  tags={[conditionLabel(listing.condition, t), listing.negotiable ? t("browse.negotiable") : ""].filter(Boolean)}
                   person={profiles[listing.sellerId]}
-                  time={timeAgo(listing.createdAt?.toDate?.())}
+                  time={timeAgo(listing.createdAt?.toDate?.(), t)}
                   isNew={isNewPost(listing)}
                   saved={savedIds.has(listing.id)}
                   onToggleSave={(e) => handleToggleSave(e, listing.id)}
                   onQuickView={(e) => openQuick(e, listing.id)}
-                  saveLabel="Save listing"
+                  saveLabel={t("mkt.saveListing")}
                 />
                 ))}
               </div>
@@ -388,7 +377,7 @@ export default function Marketplace() {
           uid={uid}
           saved={savedIds.has(quickItem.id)}
           onToggleSave={(e) => handleToggleSave(e, quickItem.id)}
-          time={timeAgo(quickItem.createdAt?.toDate?.())}
+          time={timeAgo(quickItem.createdAt?.toDate?.(), t)}
           onClose={closeQuick}
         />
       )}
@@ -420,6 +409,7 @@ export default function Marketplace() {
 }
 
 function ListingCard({ listing, seller, saved, onToggleSave, index, show, onQuickView }) {
+  const { t } = useLang();
   const photo = listing.photos && listing.photos[0];
   const delay = Math.min(index, 11) * 35;
 
@@ -456,7 +446,7 @@ function ListingCard({ listing, seller, saved, onToggleSave, index, show, onQuic
         <button
           type="button"
           onClick={(e) => onToggleSave(e, listing.id)}
-          aria-label={saved ? "Remove from saved" : "Save listing"}
+          aria-label={saved ? t("browse.removeSaved") : t("mkt.saveListing")}
           aria-pressed={saved}
           className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-all duration-150 hover:scale-110 hover:bg-black/70"
         >
@@ -466,8 +456,8 @@ function ListingCard({ listing, seller, saved, onToggleSave, index, show, onQuic
         <button
           type="button"
           onClick={(e) => onQuickView(e, listing.id)}
-          aria-label={`Quick view: ${listing.title}`}
-          title="Quick view"
+          aria-label={t("browse.quickViewOf", { title: listing.title })}
+          title={t("browse.quickView")}
           className="absolute right-2 top-12 flex h-8 w-8 items-center justify-center rounded-full bg-black/55 text-white opacity-100 backdrop-blur-sm transition-all duration-150 hover:scale-110 hover:bg-black/70 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
         >
           <HiOutlineEye className="h-4 w-4" />
@@ -478,8 +468,8 @@ function ListingCard({ listing, seller, saved, onToggleSave, index, show, onQuic
         <h3 className="truncate text-sm font-semibold text-white" style={inter}>{listing.title}</h3>
         {(listing.condition || listing.negotiable) && (
           <div className="flex flex-wrap gap-1">
-            {listing.condition && <Tag>{conditionLabel(listing.condition)}</Tag>}
-            {listing.negotiable && <Tag>Negotiable</Tag>}
+            {listing.condition && <Tag>{conditionLabel(listing.condition, t)}</Tag>}
+            {listing.negotiable && <Tag>{t("browse.negotiable")}</Tag>}
           </div>
         )}
         <div className="mt-auto flex items-center gap-1.5">
@@ -493,8 +483,8 @@ function ListingCard({ listing, seller, saved, onToggleSave, index, show, onQuic
               (seller?.name || "?").trim().charAt(0).toUpperCase() || "?"
             )}
           </div>
-          <span className="truncate text-xs text-[#f4e6cd]/50">{seller?.name || "Student"}</span>
-          <span className="ml-auto shrink-0 text-[10px] text-[#f4e6cd]/35">{timeAgo(listing.createdAt?.toDate?.())}</span>
+          <span className="truncate text-xs text-[#f4e6cd]/50">{seller?.name || t("nav.student")}</span>
+          <span className="ml-auto shrink-0 text-[10px] text-[#f4e6cd]/35">{timeAgo(listing.createdAt?.toDate?.(), t)}</span>
         </div>
       </div>
     </Link>

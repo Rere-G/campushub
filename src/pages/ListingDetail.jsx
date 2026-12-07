@@ -24,6 +24,7 @@ import Comments from "../components/Comments";
 import ReportButton from "../components/ReportButton";
 import MessageButton from "../components/MessageButton";
 import PostFacts from "../components/PostFacts";
+import { useLang } from "../i18n/LanguageContext";
 
 const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
@@ -68,9 +69,10 @@ export default function ListingDetail() {
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [activePhoto, setActivePhoto] = useState(0);
 
+  const { t } = useLang();
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
-  usePageTitle(notFound ? "Not found" : listing?.title || "Listing");
+  usePageTitle(notFound ? t("detail.notFoundTitle") : listing?.title || t("ld.pageTitle"));
   const [loadErr, setLoadErr] = useState(false);
 
   const [popup, setPopup] = useState({ show: false, text: "", ok: true });
@@ -130,7 +132,7 @@ export default function ListingDetail() {
     } catch (err) {
       console.error("Save toggle failed:", err);
       setSaved(was);
-      toast("Couldn't update saved — try again.", false);
+      toast(t("browse.saveErr"), false);
     } finally {
       setSaving(false);
     }
@@ -158,15 +160,15 @@ export default function ListingDetail() {
         } catch (countErr) {
           console.error("Couldn't update listingsCount:", countErr);
         }
-        toast("Listing removed.");
+        toast(t("ld.toastRemoved"));
       } else if (next === "sold") {
-        toast("Marked as sold — hidden from the Marketplace.");
+        toast(t("ld.toastSold"));
       } else {
-        toast("Listing is live again.");
+        toast(t("ld.toastLive"));
       }
     } catch (err) {
       console.error("Status change failed:", err);
-      toast("Couldn't update the listing — try again.", false);
+      toast(t("ld.toastErr"), false);
     } finally {
       setChangingStatus(false);
     }
@@ -196,15 +198,15 @@ export default function ListingDetail() {
       <Shell>
         <div className={`${card} flex flex-col items-center px-4 py-16 text-center`}>
           <HiOutlineShoppingBag className="h-6 w-6 text-[#f4e6cd]/40" />
-          <h1 className="mt-4 text-lg font-semibold text-white" style={inter}>Listing not found</h1>
+          <h1 className="mt-4 text-lg font-semibold text-white" style={inter}>{t("ld.notFound")}</h1>
           <p className="mt-1 max-w-[280px] text-sm text-[#f4e6cd]/45">
-            It may have been removed, or the link isn't quite right.
+            {t("detail.notFoundBody")}
           </p>
           <Link
             to="/marketplace"
             className="mt-5 inline-flex h-10 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#8f774b] to-[#c9963f] px-5 text-sm font-bold uppercase tracking-[0.06em] text-[#f4e6cd] shadow-[0_8px_24px_rgba(143,119,75,0.3)] transition-all duration-200 hover:-translate-y-0.5"
           >
-            Back to Marketplace
+            {t("ld.back")}
           </Link>
         </div>
       </Shell>
@@ -216,8 +218,8 @@ export default function ListingDetail() {
       <Shell>
         <div className={`${card} flex flex-col items-center px-4 py-16 text-center`}>
           <HiOutlineExclamationTriangle className="h-6 w-6 text-red-300/70" />
-          <p className="mt-3 text-sm font-semibold text-white/70">Couldn't load this listing</p>
-          <p className="mt-1 max-w-[260px] text-sm text-white/40">Check your connection and refresh the page.</p>
+          <p className="mt-3 text-sm font-semibold text-white/70">{t("ld.loadErr")}</p>
+          <p className="mt-1 max-w-[260px] text-sm text-white/40">{t("browse.loadErrBody")}</p>
         </div>
       </Shell>
     );
@@ -228,9 +230,9 @@ export default function ListingDetail() {
   const nextPhoto = () => setActivePhoto((i) => (i + 1) % photos.length);
   const statusBadge =
     listing.status === "sold"
-      ? { text: "Sold", cls: "text-[#fca5a5]", bg: "rgba(248,113,113,0.16)" }
+      ? { text: t("status.sold"), cls: "text-[#fca5a5]", bg: "rgba(248,113,113,0.16)" }
       : listing.status === "removed"
-      ? { text: "Removed", cls: "text-[#f4e6cd]/60", bg: "rgba(255,255,255,0.08)" }
+      ? { text: t("status.removed"), cls: "text-[#f4e6cd]/60", bg: "rgba(255,255,255,0.08)" }
       : null;
   const isOwnListing = uid === listing.sellerId;
 
@@ -240,7 +242,7 @@ export default function ListingDetail() {
         to="/marketplace"
         className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-[#c9963f] transition-colors hover:text-[#d6bd97]"
       >
-        <HiOutlineArrowLeft className="h-4 w-4" /> Back to Marketplace
+        <HiOutlineArrowLeft className="h-4 w-4" /> {t("ld.back")}
       </Link>
 
       <div
@@ -270,7 +272,7 @@ export default function ListingDetail() {
                 <button
                   type="button"
                   onClick={prevPhoto}
-                  aria-label="Previous photo"
+                  aria-label={t("qv.prev")}
                   className="absolute left-2.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-all duration-150 hover:scale-110 hover:bg-black/70"
                 >
                   <HiOutlineChevronLeft className="h-5 w-5" />
@@ -278,7 +280,7 @@ export default function ListingDetail() {
                 <button
                   type="button"
                   onClick={nextPhoto}
-                  aria-label="Next photo"
+                  aria-label={t("qv.next")}
                   className="absolute right-2.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-all duration-150 hover:scale-110 hover:bg-black/70"
                 >
                   <HiOutlineChevronRight className="h-5 w-5" />
@@ -311,7 +313,7 @@ export default function ListingDetail() {
           <div className={`${card} p-5 sm:p-6`}>
             <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px]" style={{ background: "linear-gradient(90deg,#8f774b,#c9963f)" }} />
             <span className="inline-block rounded-full bg-[#c9963f]/15 px-2.5 py-1 text-[11px] font-medium text-[#d6bd97]">
-              {categoryLabel(listing.category)}
+              {categoryLabel(listing.category, t)}
             </span>
             <h1 className="mt-3 text-2xl font-bold text-white sm:text-3xl" style={inter}>{listing.title}</h1>
             <PostFacts post={listing} isListing />
@@ -328,12 +330,12 @@ export default function ListingDetail() {
               }`}
             >
               {saved ? <HiBookmark className="h-4 w-4" /> : <HiOutlineBookmark className="h-4 w-4" />}
-              {saved ? "Saved" : "Save"}
+              {saved ? t("post.saved") : t("post.save")}
             </button>
           </div>
 
           <div className={`${card} p-5 sm:p-6`}>
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-[#f4e6cd]/45" style={inter}>Seller</h2>
+            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-[#f4e6cd]/45" style={inter}>{t("qv.seller")}</h2>
             <div className="flex items-center gap-3">
               <div
                 className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-semibold text-[#f4e6cd]"
@@ -347,10 +349,10 @@ export default function ListingDetail() {
               </div>
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-white">
-                  {seller?.name || "Student"}
-                  {isOwnListing && <span className="ml-1.5 text-xs font-normal text-[#f4e6cd]/40">(you)</span>}
+                  {seller?.name || t("nav.student")}
+                  {isOwnListing && <span className="ml-1.5 text-xs font-normal text-[#f4e6cd]/40">{t("common.you")}</span>}
                 </p>
-                <p className="text-xs text-[#f4e6cd]/45">CampusHub member</p>
+                <p className="text-xs text-[#f4e6cd]/45">{t("detail.member")}</p>
               </div>
             </div>
 
@@ -379,16 +381,16 @@ export default function ListingDetail() {
           {/* ── Seller-only controls ── */}
           {isOwnListing && listing.status !== "removed" && (
             <div className={`${card} p-5 sm:p-6`}>
-              <h2 className="mb-1 text-sm font-semibold uppercase tracking-wide text-[#f4e6cd]/45" style={inter}>Manage your listing</h2>
+              <h2 className="mb-1 text-sm font-semibold uppercase tracking-wide text-[#f4e6cd]/45" style={inter}>{t("ld.manage")}</h2>
               <p className="mb-4 text-xs leading-relaxed text-[#f4e6cd]/50">
                 {listing.status === "sold"
-                  ? "Sold: hidden from the Marketplace. If the deal fell through, make it available again."
-                  : "Live: visible to everyone on the Marketplace. Mark it sold once it's gone."}
+                  ? t("ld.soldNote")
+                  : t("ld.liveNote")}
               </p>
 
               {confirmRemove ? (
                 <div className="rounded-xl border border-red-400/25 bg-red-500/[0.06] p-3.5">
-                  <p className="text-sm text-[#f4e6cd]/80">Remove this listing? It will disappear for everyone.</p>
+                  <p className="text-sm text-[#f4e6cd]/80">{t("ld.confirmRemove")}</p>
                   <div className="mt-3 flex gap-2.5">
                     <button
                       type="button"
@@ -396,7 +398,7 @@ export default function ListingDetail() {
                       disabled={changingStatus}
                       className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-red-500 to-rose-500 px-4 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      <HiOutlineTrash className="h-4 w-4" /> Yes, remove
+                      <HiOutlineTrash className="h-4 w-4" /> {t("detail.yesRemove")}
                     </button>
                     <button
                       type="button"
@@ -404,7 +406,7 @@ export default function ListingDetail() {
                       disabled={changingStatus}
                       className="inline-flex h-10 items-center rounded-xl border border-white/10 bg-white/[0.05] px-4 text-sm font-semibold text-white/75 transition-all hover:bg-white/[0.09] hover:text-white"
                     >
-                      Cancel
+                      {t("common.cancel")}
                     </button>
                   </div>
                 </div>
@@ -417,7 +419,7 @@ export default function ListingDetail() {
                       disabled={changingStatus}
                       className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-[#8f774b] to-[#c9963f] px-4 text-sm font-semibold text-[#f4e6cd] transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      <HiOutlineArrowPath className="h-4 w-4" /> Mark available again
+                      <HiOutlineArrowPath className="h-4 w-4" /> {t("ld.markAvailable")}
                     </button>
                   ) : (
                     <button
@@ -426,7 +428,7 @@ export default function ListingDetail() {
                       disabled={changingStatus}
                       className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-[#8f774b] to-[#c9963f] px-4 text-sm font-semibold text-[#f4e6cd] transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      <HiOutlineCheckCircle className="h-4 w-4" /> Mark sold
+                      <HiOutlineCheckCircle className="h-4 w-4" /> {t("ld.markSold")}
                     </button>
                   )}
                   <button
@@ -435,7 +437,7 @@ export default function ListingDetail() {
                     disabled={changingStatus}
                     className="inline-flex h-10 items-center gap-2 rounded-xl border border-red-400/25 bg-red-500/[0.06] px-4 text-sm font-semibold text-red-200/90 transition-all hover:bg-red-500/[0.12] disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    <HiOutlineTrash className="h-4 w-4" /> Remove
+                    <HiOutlineTrash className="h-4 w-4" /> {t("detail.remove")}
                   </button>
                 </div>
               )}
@@ -446,25 +448,25 @@ export default function ListingDetail() {
             <div className={`${card} p-5 sm:p-6`}>
               {listing.removedByAdmin ? (
                 <>
-                  <p className="text-sm font-semibold text-[#f4e6cd]/85">Removed by a moderator</p>
+                  <p className="text-sm font-semibold text-[#f4e6cd]/85">{t("detail.removedByMod")}</p>
                   <p className="mt-1 text-sm text-[#f4e6cd]/60">
-                    It's hidden from everyone and can't be restored. If you think this is a mistake, contact a campus admin.
+                    {t("detail.removedByModBody")}
                   </p>
                 </>
               ) : (
-                <p className="text-sm text-[#f4e6cd]/70">This listing was removed and is no longer visible to anyone else.</p>
+                <p className="text-sm text-[#f4e6cd]/70">{t("ld.removedSelf")}</p>
               )}
               <Link
                 to="/marketplace"
                 className="mt-4 inline-flex h-10 items-center rounded-xl border border-white/10 bg-white/[0.05] px-4 text-sm font-semibold text-white/75 transition-all hover:bg-white/[0.09] hover:text-white"
               >
-                Back to Marketplace
+                {t("ld.back")}
               </Link>
             </div>
           )}
 
           <div className={`${card} flex-1 p-5 sm:p-6`}>
-            <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#f4e6cd]/45" style={inter}>Description</h2>
+            <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#f4e6cd]/45" style={inter}>{t("ld.description")}</h2>
             <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#f4e6cd]/80">{listing.description}</p>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useLang } from "../i18n/LanguageContext";
 
 // A fully custom dropdown, not a native <select>. Two problems this avoids:
 // 1. Native <option> background colors are partly OS-rendered on Windows and
@@ -10,6 +11,7 @@ import { createPortal } from "react-dom";
 //    clip or cut off the open dropdown list, no matter where in the form
 //    this field sits or how little room is left below it.
 export default function CategorySelect({ value, onChange, options, inputClass, label = "" }) {
+  const { t } = useLang();
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState(null);
   const buttonRef = useRef(null);
@@ -67,10 +69,10 @@ export default function CategorySelect({ value, onChange, options, inputClass, l
         onClick={() => (open ? setOpen(false) : openDropdown())}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={label ? `${label}: ${selected ? selected.label : "not selected"}` : undefined}
+        aria-label={label ? `${label}: ${selected ? selected.label : t("select.none")}` : undefined}
         className={`${inputClass} flex items-center justify-between text-left hover:border-[#c9963f]/50`}
       >
-        <span className={selected ? "" : "text-white/30"}>{selected ? selected.label : "Select…"}</span>
+        <span className={selected ? "" : "text-white/30"}>{selected ? selected.label : t("select.placeholder")}</span>
         <svg
           viewBox="0 0 16 16"
           className={`h-4 w-4 shrink-0 text-[#d6bd97] transition-transform duration-150 ${open ? "rotate-180" : ""}`}
