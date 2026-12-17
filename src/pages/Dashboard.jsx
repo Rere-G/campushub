@@ -21,7 +21,9 @@ import {
   HiOutlineCheckCircle,
   HiOutlineQuestionMarkCircle,
   HiOutlineMagnifyingGlass,
+  HiOutlineChatBubbleLeftEllipsis,
 } from "react-icons/hi2";
+import { feedbackUrl } from "../config/feedback";
 import { auth, db } from "../services/firebase";
 import mascotGif from "../assets/TS.webp";
 import dashboardBg from "../assets/dashboard-bg.jpg";
@@ -838,6 +840,27 @@ export default function Dashboard() {
         </section>
 
         {/* ── Footer ── */}
+        {/* Stage 20c: tester survey (hidden until FEEDBACK_URL is set) */}
+        {feedbackUrl() && (
+          <section className="mt-6 flex flex-col items-start gap-3 rounded-[22px] border border-[#c9963f]/25 bg-[#c9963f]/[0.06] px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-start gap-3">
+              <HiOutlineChatBubbleLeftEllipsis className="mt-0.5 h-5 w-5 shrink-0 text-[#d6bd97]" />
+              <div>
+                <p className="text-sm font-semibold text-[#f4e6cd]">{t("fb.title")}</p>
+                <p className="mt-0.5 text-[13px] text-white/50">{t("fb.body")}</p>
+              </div>
+            </div>
+            <a
+              href={feedbackUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${t("fb.link")} ${t("fb.newTab")}`}
+              className="btn-quiet inline-flex h-10 shrink-0 items-center justify-center rounded-xl px-4 text-sm font-semibold"
+            >
+              {t("fb.link")}
+            </a>
+          </section>
+        )}
         <footer
           className={`mt-6 flex items-center justify-between rounded-2xl border border-white/[0.05] bg-white/[0.02] px-6 py-3.5 transition-all duration-700 delay-[280ms] ${
             show ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"

@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   HiOutlineArrowLeftOnRectangle,
   HiOutlineBookmark,
+  HiOutlineChatBubbleLeftEllipsis,
   HiOutlineChatBubbleLeftRight,
   HiOutlineChevronDoubleLeft,
   HiOutlineChevronDoubleRight,
@@ -22,6 +23,7 @@ import { InboxContext } from "../utils/inbox";
 import { useLang } from "../i18n/LanguageContext";
 import LanguageToggle from "./LanguageToggle";
 import BrandMark from "./BrandMark";
+import { feedbackUrl } from "../config/feedback";
 
 const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 const COLLAPSE_KEY = "ch.sidebar.collapsed";
@@ -307,6 +309,7 @@ function Sidebar({ collapsed, onToggle, isAdmin, unread, msgUnread, name, photo,
         <div className={`mb-1 ${collapsed ? "flex justify-center" : ""}`}>
           {collapsed ? <LanguageToggle compact /> : <LanguageToggle />}
         </div>
+        <FeedbackLink collapsed={collapsed} />
         {isAdmin && (
           <SideLink item={{ to: "/admin", label: t("nav.admin"), icon: HiOutlineShieldCheck }} collapsed={collapsed} />
         )}
@@ -350,6 +353,28 @@ function SectionLabel({ collapsed, className = "", children }) {
     <p className={`px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.28em] text-white/30 ${className}`}>
       {children}
     </p>
+  );
+}
+
+// Stage 20c: opens the tester survey in a new tab. Hidden until FEEDBACK_URL is set.
+function FeedbackLink({ collapsed }) {
+  const { t } = useLang();
+  const url = feedbackUrl();
+  if (!url) return null;
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={collapsed ? t("fb.link") : undefined}
+      aria-label={`${t("fb.link")} ${t("fb.newTab")}`}
+      className={`flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-[#d6bd97]/80 transition-colors hover:bg-[#c9963f]/[0.08] hover:text-[#f4e6cd] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c9963f]/60 ${
+        collapsed ? "justify-center px-0" : ""
+      }`}
+    >
+      <HiOutlineChatBubbleLeftEllipsis className="h-5 w-5 shrink-0" />
+      {!collapsed && <span className="truncate">{t("fb.link")}</span>}
+    </a>
   );
 }
 
@@ -509,6 +534,18 @@ function MeSheet({ name, photo, isAdmin, onClose, onLogout, loggingOut }) {
             <button type="button" className={row} onClick={() => go("/admin")}>
               <HiOutlineShieldCheck className="h-5 w-5 text-[#d6bd97]" /> {t("nav.admin")}
             </button>
+          )}
+          {feedbackUrl() && (
+            <a
+              href={feedbackUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={onClose}
+              aria-label={`${t("fb.link")} ${t("fb.newTab")}`}
+              className={row}
+            >
+              <HiOutlineChatBubbleLeftEllipsis className="h-5 w-5 text-[#d6bd97]" /> {t("fb.link")}
+            </a>
           )}
           <div className="my-1 h-px bg-white/[0.07]" />
           <button

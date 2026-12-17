@@ -634,6 +634,12 @@ export const STRINGS = {
     "review.n4": "Please add a clear profile photo of yourself.",
     "review.n5": "Your student ID doesn’t look right. Please check it.",
 
+    // ── 20c: tester feedback ──
+    "fb.link": "Give feedback",
+    "fb.newTab": "(opens in a new tab)",
+    "fb.title": "Help us improve CampusHub",
+    "fb.body": "Tried the app? Tell us what worked and what didn’t. It takes about 5 minutes.",
+
     // Shared
     "common.or": "or",
     "common.email": "Email",
@@ -1297,6 +1303,11 @@ export const STRINGS = {
     "review.n3": "သင့်တက္ကသိုလ်နှင့် ဌာနကို ထည့်ပေးပါ။",
     "review.n4": "သင့်ကိုယ်ပိုင် ရှင်းလင်းသော ပရိုဖိုင်ဓာတ်ပုံကို ထည့်ပေးပါ။",
     "review.n5": "သင့်ကျောင်းသား ID မှန်ပုံမပေါ်ပါ။ ပြန်စစ်ပေးပါ။",
+
+    "fb.link": "အကြံပြုချက် ပေးရန်",
+    "fb.newTab": "(တဘ်အသစ်တွင် ဖွင့်မည်)",
+    "fb.title": "CampusHub ကို ပိုကောင်းအောင် ကူညီပါ",
+    "fb.body": "အက်ပ်ကို စမ်းသုံးပြီးပြီလား? ဘာက အဆင်ပြေပြီး ဘာက အဆင်မပြေသလဲ ပြောပြပါ။ ၅ မိနစ်ခန့်သာ ကြာပါသည်။",
 
     "common.or": "သို့မဟုတ်",
     "common.email": "အီးမေးလ်",
