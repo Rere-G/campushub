@@ -174,7 +174,8 @@ export default function Landing() {
   if (checking) return <div style={{ minHeight: "100vh", background: "#0d0b07" }} />;
 
   return (
-    <div className="lp" ref={rootRef}>
+    // lang="en": the landing page stays English, even when the app is set to Myanmar.
+    <div className="lp" ref={rootRef} lang="en">
       <div className="lp-progress" aria-hidden="true" />
 
       <div className="lp-grain" aria-hidden="true">
@@ -343,13 +344,13 @@ export default function Landing() {
                 <img src={laptopImg} alt="" width="1280" height="873" />
               </div>
               <Stop n="1" color="#e0b25e" title="Browse the stalls">
-                Search by name, pick a category (books, electronics, clothing, dorm, gaming) and set a price range in Ks.
+                Search by name, pick a category (books, electronics, clothing, dorm, gaming) and filter by price in Ks or $.
               </Stop>
             </div>
             <div className="lp-row lp-flip">
               <Frame src={shotPost} alt="Post an item form" from="right" />
               <Stop n="2" color="#e0b25e" title="Post in a minute">
-                Add a title, a price in Ks, a category and up to three photos. Your item goes live for every student on campus.
+                Add a title, a price in Ks or $, the condition and up to three photos. Pick a public meetup spot and your item goes live for every student on campus.
               </Stop>
             </div>
           </div>
@@ -362,7 +363,7 @@ export default function Landing() {
               <h3 className="lp-disp" style={{ color: "#e0b25e" }}>Q&amp;A comments</h3>
               <p>Ask the seller in public under any listing. They answer in the same thread, marked with an Owner badge, so the next buyer sees it too.</p>
             </div>
-            <div className="lp-note" data-lp="drop" data-lp-delay="0.45"><span className="lp-ribbon">NEW</span>No private messages yet, so every question and answer lives right on the listing.</div>
+            <div className="lp-note" data-lp="drop" data-lp-delay="0.45"><span className="lp-ribbon">TIP</span>Want to ask something privately? Tap Message and chat with the seller directly.</div>
           </div>
         </div>
       </section>
@@ -382,7 +383,7 @@ export default function Landing() {
             <div className="lp-row lp-flip">
               <Frame src={shotService} alt="Service detail page" from="right" />
               <Stop n="2" color="#5fb3c4" title="Offer your skills">
-                Set one fixed price, add up to three photos, and pause your service when you are too busy to take requests.
+                Set your price in Ks or $, add up to three photos, and pause your service when you are too busy to take requests.
               </Stop>
             </div>
           </div>
@@ -411,7 +412,7 @@ export default function Landing() {
               <div className="lp-stop" style={{ gap: 28 }}>
                 {[
                   ["1", "Students only", "Every account is approved by an admin before it can post."],
-                  ["2", "Report anything", "Flag a listing, service or comment as a scam, prohibited, offensive, spam or something else."],
+                  ["2", "Report anything", "Flag a listing, service, comment or chat as a scam, prohibited, offensive, spam or something else."],
                   ["3", "Admins act", "Reported content can be removed and repeat offenders banned."],
                 ].map(([n, t, d], i) => (
                   <div className="lp-stop-h" key={n} data-lp="rise" data-lp-delay={(i * 0.12).toFixed(2)}>
@@ -433,7 +434,7 @@ export default function Landing() {
             <div>
               <h4>Watch out for</h4>
               <h3 className="lp-disp" style={{ color: "#8fcf6a" }}>Deals too good to be true</h3>
-              <p>Meet on campus, check the item before you pay, and report anything that feels off. Reports go only to admins.</p>
+              <p>Meet at a public campus spot, check the item before you pay, and report anything that feels off. Admins can read a chat only if someone in it reports it.</p>
             </div>
             <div className="lp-note" data-lp="drop" data-lp-delay="0.45"><span className="lp-ribbon">SAFETY</span>Your report is private. The poster is never told who reported them.</div>
           </div>
