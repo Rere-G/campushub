@@ -178,6 +178,17 @@
 :lang(my) { letter-spacing: normal !important; }
 :lang(my) p, :lang(my) li { line-height: 1.7; }
 
+/* Stage 19 fix: big Myanmar headings. Myanmar letters stack marks above and
+   below the line (ု ူ ့ ြ), so the tight line height of large English headings
+   made them run into the line below. In Myanmar mode, headings get more
+   line height, and page titles are a step smaller. English (lang="en")
+   headings are untouched. */
+:lang(my) :is(h1, h2, h3, h4) { line-height: 1.45 !important; }
+:lang(my) h1 { font-size: 1.625rem !important; padding-block: 0.1em; }
+@media (min-width: 640px) {
+  :lang(my) h1 { font-size: 2rem !important; }
+}
+
 /* ── Stage 19-2a+: quieter gold and small pixel touches (browse pages) ── */
 
 /* Quiet button: dark, thin gold edge, gold text, no glow. */

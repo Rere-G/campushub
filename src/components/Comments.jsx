@@ -18,25 +18,12 @@ import {
 import { db } from "../services/firebase";
 import { ensurePublicProfile } from "../utils/publicProfile";
 import ReportButton from "./ReportButton";
+import { useLang } from "../i18n/LanguageContext";
+import { timeAgo } from "../i18n/time";
 
 const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
 const MAX_LEN = 500;
-
-const timeAgo = (date) => {
-  if (!date) return "just now";
-  const secs = Math.floor((Date.now() - date.getTime()) / 1000);
-  if (secs < 60) return "just now";
-  const mins = Math.floor(secs / 60);
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  const days = Math.floor(hrs / 24);
-  if (days < 30) return `${days}d ago`;
-  const months = Math.floor(days / 30);
-  if (months < 12) return `${months}mo ago`;
-  return `${Math.floor(months / 12)}y ago`;
-};
 
 const card =
   "relative overflow-hidden rounded-[24px] border border-white/[0.08] bg-white/[0.04] backdrop-blur-xl shadow-[0_20px_60px_rgba(0,0,0,0.45)]";
@@ -52,7 +39,8 @@ const card =
 //   closed    true when the parent is removed (rules refuse new comments)
 export default function Comments({ itemType, itemId, ownerId, uid, closed = false }) {
   const path = `${itemType === "listing" ? "listings" : "services"}/${itemId}/comments`;
-  const noun = itemType === "listing" ? "item" : "service";
+  const { t } = useLang();
+  const isListing = itemType === "listing";
   const isOwner = uid === ownerId;
 
   const [comments, setComments] = useState([]);
@@ -73,8 +61,8 @@ export default function Comments({ itemType, itemId, ownerId, uid, closed = fals
   // Short-lived message after reporting a comment.
   useEffect(() => {
     if (!notice) return;
-    const t = setTimeout(() => setNotice(""), 3500);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setNotice(""), 3500);
+    return () => clearTimeout(timer);
   }, [notice]);
   const scrollToEnd = useRef(false);
 
@@ -150,7 +138,7 @@ export default function Comments({ itemType, itemId, ownerId, uid, closed = fals
       await load();
     } catch (err) {
       console.error("Couldn't post comment:", err);
-      setPostErr("Couldn't post your comment. Please try again.");
+      setPostErr(t("qa.postErr"));
     } finally {
       setPosting(false);
     }
@@ -165,7 +153,7 @@ export default function Comments({ itemType, itemId, ownerId, uid, closed = fals
       setConfirmId(null);
     } catch (err) {
       console.error("Couldn't delete comment:", err);
-      setPostErr("Couldn't delete that comment. Please try again.");
+      setPostErr(t("qa.deleteErr"));
     } finally {
       setDeletingId(null);
     }
@@ -176,12 +164,12 @@ export default function Comments({ itemType, itemId, ownerId, uid, closed = fals
   };
 
   return (
-    <section id="comments" className={`${card} scroll-mt-6 p-5 sm:p-6 md:col-start-1 md:row-start-2`} aria-label="Questions and comments">
+    <section id="comments" className={`${card} scroll-mt-6 p-5 sm:p-6 md:col-start-1 md:row-start-2`} aria-label={t("qa.aria")}>
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px]" style={{ background: "linear-gradient(90deg,#8f774b,#c9963f)" }} />
       <div className="mb-4 flex items-center gap-2.5">
         <HiOutlineChatBubbleLeftRight className="h-5 w-5 text-[#d6bd97]" />
         <h2 className="text-sm font-semibold uppercase tracking-wide text-[#f4e6cd]/60" style={inter}>
-          Questions &amp; comments
+          {t("qa.title")}
         </h2>
         {!loading && !loadErr && (
           <span className="rounded-full bg-white/[0.07] px-2 py-0.5 text-[11px] font-medium text-[#f4e6cd]/60">
@@ -203,7 +191,7 @@ export default function Comments({ itemType, itemId, ownerId, uid, closed = fals
       ) : loadErr ? (
         <div className="flex flex-col items-center rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-8 text-center">
           <HiOutlineExclamationTriangle className="h-5 w-5 text-red-300/70" />
-          <p className="mt-2 text-sm text-white/60">Couldn't load comments.</p>
+          <p className="mt-2 text-sm text-white/60">{t("qa.loadErr")}</p>
           <button
             type="button"
             onClick={() => {
@@ -212,18 +200,18 @@ export default function Comments({ itemType, itemId, ownerId, uid, closed = fals
             }}
             className="mt-3 rounded-xl border border-white/10 bg-white/[0.05] px-4 py-2 text-xs font-semibold text-white/75 transition-all hover:bg-white/[0.09] hover:text-white"
           >
-            Try again
+            {t("qa.tryAgain")}
           </button>
         </div>
       ) : comments.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-white/10 px-4 py-7 text-center text-sm text-[#f4e6cd]/45">
-          No questions yet. Be the first to ask.
+          {t("qa.empty")}
         </p>
       ) : (
         <ul ref={listRef} className="max-h-[26rem] space-y-4 overflow-y-auto pr-1">
           {comments.map((c) => {
             const p = profiles[c.authorId];
-            const name = p?.name || "Student";
+            const name = p?.name || t("nav.student");
             const authorIsOwner = c.authorId === ownerId;
             const canDelete = c.authorId === uid || isOwner;
             return (
@@ -243,10 +231,10 @@ export default function Comments({ itemType, itemId, ownerId, uid, closed = fals
                     <span className="truncate text-sm font-semibold text-white">{name}</span>
                     {authorIsOwner && (
                       <span className="rounded-full bg-[#c9963f]/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#d6bd97]">
-                        Owner
+                        {t("qa.owner")}
                       </span>
                     )}
-                    <span className="text-[11px] text-[#f4e6cd]/35">{timeAgo(c.createdAt?.toDate?.())}</span>
+                    <span className="text-[11px] text-[#f4e6cd]/35">{c.createdAt?.toDate ? timeAgo(c.createdAt.toDate(), t) : t("time.justNow")}</span>
                     {c.authorId !== uid && confirmId !== c.id && (
                       <span className="ml-auto flex">
                         <ReportButton
@@ -265,7 +253,7 @@ export default function Comments({ itemType, itemId, ownerId, uid, closed = fals
                       <button
                         type="button"
                         onClick={() => setConfirmId(c.id)}
-                        aria-label="Delete comment"
+                        aria-label={t("qa.delete")}
                         className={`${c.authorId !== uid ? "" : "ml-auto "}rounded-lg p-1 text-[#f4e6cd]/30 transition-colors hover:bg-white/[0.06] hover:text-red-300`}
                       >
                         <HiOutlineTrash className="h-4 w-4" />
@@ -277,14 +265,14 @@ export default function Comments({ itemType, itemId, ownerId, uid, closed = fals
                   </p>
                   {confirmId === c.id && (
                     <div className="mt-2 flex items-center gap-2 text-xs">
-                      <span className="text-[#f4e6cd]/55">Delete this comment?</span>
+                      <span className="text-[#f4e6cd]/55">{t("qa.confirmDelete")}</span>
                       <button
                         type="button"
                         onClick={() => handleDelete(c.id)}
                         disabled={deletingId === c.id}
                         className="rounded-lg bg-gradient-to-r from-red-500 to-rose-500 px-3 py-1 font-semibold text-white disabled:opacity-60"
                       >
-                        Yes, delete
+                        {t("qa.yesDelete")}
                       </button>
                       <button
                         type="button"
@@ -292,7 +280,7 @@ export default function Comments({ itemType, itemId, ownerId, uid, closed = fals
                         disabled={deletingId === c.id}
                         className="rounded-lg border border-white/10 px-3 py-1 font-semibold text-white/70 hover:text-white"
                       >
-                        Cancel
+                        {t("common.cancel")}
                       </button>
                     </div>
                   )}
@@ -312,12 +300,12 @@ export default function Comments({ itemType, itemId, ownerId, uid, closed = fals
       {/* ── Compose ── */}
       {closed ? (
         <p className="mt-4 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-center text-xs text-[#f4e6cd]/50">
-          Comments are closed because this {noun} was removed.
+          {t(isListing ? "qa.closedListing" : "qa.closedService")}
         </p>
       ) : (
         <form onSubmit={handlePost} className="mt-4">
           <label htmlFor={`comment-${itemId}`} className="sr-only">
-            {isOwner ? "Reply to a question" : `Ask a question about this ${noun}`}
+            {isOwner ? t("qa.reply") : t(isListing ? "qa.askListing" : "qa.askService")}
           </label>
           <textarea
             id={`comment-${itemId}`}
@@ -326,12 +314,12 @@ export default function Comments({ itemType, itemId, ownerId, uid, closed = fals
             onKeyDown={onKeyDown}
             maxLength={MAX_LEN}
             rows={3}
-            placeholder={isOwner ? "Reply to a question…" : `Ask a question about this ${noun}…`}
+            placeholder={isOwner ? t("qa.replyPh") : `${t(isListing ? "qa.askListing" : "qa.askService")}…`}
             className="w-full resize-none rounded-2xl border border-[#d6bd97]/20 bg-[#090704]/70 px-4 py-3 text-sm text-[#f4e6cd] placeholder:text-white/30 outline-none transition focus:border-[#c9963f] focus:shadow-[0_0_0_4px_rgba(201,150,63,0.18)]"
           />
           <div className="mt-2 flex items-center justify-between gap-3">
             <p className="text-[11px] leading-snug text-[#f4e6cd]/35">
-              Comments are public. Don't share phone numbers or private details.
+              {t("qa.public")}
             </p>
             <div className="flex shrink-0 items-center gap-3">
               <span className={`text-[11px] tabular-nums ${text.length >= MAX_LEN ? "text-[#fca5a5]" : "text-[#f4e6cd]/35"}`}>
@@ -340,9 +328,9 @@ export default function Comments({ itemType, itemId, ownerId, uid, closed = fals
               <button
                 type="submit"
                 disabled={!canPost}
-                className="inline-flex h-10 items-center rounded-xl bg-gradient-to-r from-[#8f774b] to-[#c9963f] px-5 text-xs font-bold uppercase tracking-[0.06em] text-[#f4e6cd] shadow-[0_8px_24px_rgba(143,119,75,0.3)] transition-all duration-200 hover:-translate-y-0.5 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn-quiet h-10 rounded-xl px-5 text-xs disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {posting ? "Posting…" : "Post"}
+                {posting ? t("form.posting") : t("qa.post")}
               </button>
             </div>
           </div>
