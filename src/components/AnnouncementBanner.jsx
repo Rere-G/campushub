@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { HiOutlineMegaphone, HiOutlineXMark } from "react-icons/hi2";
 import { db } from "../services/firebase";
+import { useLang } from "../i18n/LanguageContext";
 
 const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 const DISMISS_KEY = "ch-announcement-dismissed";
@@ -10,6 +11,7 @@ const DISMISS_KEY = "ch-announcement-dismissed";
 // Hidden after "Dismiss" until an admin publishes a new version.
 // `preview` + `data` show it inside the admin composer instead.
 export default function AnnouncementBanner({ preview = false, data: previewData = null }) {
+  const { t } = useLang();
   const [ann, setAnn] = useState(null);
   const [dismissed, setDismissed] = useState(() => {
     try {
@@ -58,7 +60,7 @@ export default function AnnouncementBanner({ preview = false, data: previewData 
         <HiOutlineMegaphone className="h-5 w-5" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#e8c88f]/80">Campus announcement</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#e8c88f]/80">{t("ann.title")}</p>
         <p className="mt-0.5 text-sm font-semibold text-white">{shown.title}</p>
         <p className="mt-0.5 whitespace-pre-wrap text-sm leading-6 text-[#f4e6cd]/75">{shown.body}</p>
       </div>
@@ -66,7 +68,7 @@ export default function AnnouncementBanner({ preview = false, data: previewData 
         <button
           type="button"
           onClick={dismiss}
-          aria-label="Dismiss announcement"
+          aria-label={t("ann.dismiss")}
           className="rounded-lg p-1 text-white/45 transition hover:bg-white/[0.08] hover:text-white"
         >
           <HiOutlineXMark className="h-5 w-5" />

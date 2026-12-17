@@ -114,7 +114,7 @@ function useQuestions(uid) {
                 ...c,
                 kind: "question",
                 itemTitle: parent.title,
-                authorName: author?.name?.trim() || "Student",
+                authorName: author?.name?.trim() || "", // shown as "Student" in the reader's language
                 authorPhoto: /^https?:\/\//i.test(photo) ? photo : "",
                 to: `/${c.itemType === "listing" ? "marketplace" : "services"}/${c.itemId}#comments`,
               };

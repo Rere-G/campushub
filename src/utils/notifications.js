@@ -14,8 +14,11 @@ export const REMOVAL_REASONS = [
   { key: "other", label: "Other" },
 ];
 
-export const removalReasonText = (key) =>
-  ({
+// Pass t (from useLang) for the current language; without it, English.
+export const removalReasonText = (key, t) =>
+  t
+    ? t(`reason.${["scam", "prohibited", "offensive", "spam", "other"].includes(key) ? key : "other"}`)
+    : ({
     scam: "it looked like a scam",
     prohibited: "it isn't allowed on CampusHub",
     offensive: "it was offensive or abusive",

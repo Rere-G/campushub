@@ -6,6 +6,7 @@ import { doc, getDoc, updateDoc, setDoc, serverTimestamp } from "firebase/firest
 import { auth, db } from "../services/firebase";
 import { memberSinceFor } from "../utils/publicProfile";
 import dashboardBg from "../assets/dashboard-bg.jpg";
+import { useLang } from "../i18n/LanguageContext";
 
 const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
@@ -39,7 +40,8 @@ const formatMemberSince = (createdAt) => {
 };
 
 export default function Profile() {
-  usePageTitle("Profile");
+  const { t } = useLang();
+  usePageTitle(t("nav.profile"));
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
@@ -82,7 +84,8 @@ export default function Profile() {
         }
       } catch (err) {
         console.error("Profile load failed:", err);
-        setPopup({ show: true, text: "Couldn't load your profile. Refresh and try again.", ok: false });
+        // store the key, not the text, so this effect needn't re-run (and reset the form) on a language change
+        setPopup({ show: true, text: "", textKey: "prof.loadErr", ok: false });
       } finally {
         setLoading(false);
       }
@@ -101,7 +104,7 @@ export default function Profile() {
   }, [form, profile]);
 
   const showPopup = (text, ok = true, ms = 2200) => {
-    setPopup({ show: true, text, ok });
+    setPopup({ show: true, text, textKey: null, ok });
     setTimeout(() => setPopup((p) => ({ ...p, show: false })), ms);
   };
 
@@ -110,11 +113,11 @@ export default function Profile() {
     e.target.value = ""; // let the same file be re-picked later
     if (!file || !user) return;
     if (!file.type.startsWith("image/")) {
-      showPopup("Please choose an image file.", false);
+      showPopup(t("form.errImage"), false);
       return;
     }
     if (file.size > MAX_PHOTO_BYTES) {
-      showPopup("That image is over 5 MB — pick a smaller one.", false, 2800);
+      showPopup(t("form.errTooBig"), false, 2800);
       return;
     }
     setUploadingPhoto(true);
@@ -150,10 +153,10 @@ export default function Profile() {
         console.error("Couldn't sync publicProfiles:", mirrorErr);
       }
 
-      showPopup("Photo updated!");
+      showPopup(t("prof.photoUpdated"));
     } catch (err) {
       console.error("Photo upload failed:", err);
-      showPopup("Couldn't upload the photo. Check the preset is Unsigned, then try again.", false, 3200);
+      showPopup(t("prof.photoErr"), false, 3200);
     } finally {
       setUploadingPhoto(false);
     }
@@ -207,16 +210,16 @@ export default function Profile() {
         console.error("Couldn't sync publicProfiles:", mirrorErr);
       }
 
-      showPopup(allFilled ? "Profile saved — you're all set!" : "Profile saved.");
+      showPopup(allFilled ? t("prof.savedAll") : t("prof.saved"));
     } catch (err) {
       console.error("Profile save failed:", err);
-      showPopup("Couldn't save. Check your connection and try again.", false, 2800);
+      showPopup(t("prof.saveErr"), false, 2800);
     } finally {
       setSaving(false);
     }
   };
 
-  const displayName = (form.fullName || form.username || user?.email || "Your profile").trim();
+  const displayName = (form.fullName || form.username || user?.email || t("prof.yourProfile")).trim();
   const initial = (form.fullName || form.username || user?.email || "?").trim().charAt(0).toUpperCase() || "?";
   const photo = profile?.profilePhoto || "";
   const photoIsUrl = /^https?:\/\//i.test(photo);
@@ -239,16 +242,16 @@ export default function Profile() {
         {/* Stage 18c-2: the admin's "Request changes" note, while still pending. */}
         {!loading && profile && profile.approved !== true && String(profile.changesRequested ?? "").trim() !== "" && (
           <div role="status" className="mb-5 rounded-2xl border border-[#c9963f]/35 bg-[#c9963f]/[0.08] px-5 py-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e8c88f]">An admin asked for changes</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e8c88f]">{t("prof.changesTitle")}</p>
             <p className="mt-1 text-sm leading-6 text-[#f4e6cd]/90">{profile.changesRequested}</p>
-            <p className="mt-1 text-xs text-white/45">Fix this below and save. An admin will then review your account again.</p>
+            <p className="mt-1 text-xs text-white/45">{t("prof.changesBody")}</p>
           </div>
         )}
 
         {loading ? (
           <div className="flex items-center gap-3 rounded-[24px] border border-white/10 bg-white/[0.05] p-8 text-white/60 backdrop-blur-xl">
             <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/20 border-t-[#c9963f]" />
-            Loading your profile…
+            {t("prof.loading")}
           </div>
         ) : (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[320px_1fr]">
@@ -258,7 +261,7 @@ export default function Profile() {
               <div className="p-5 text-center sm:p-6">
                 <div className="relative mx-auto h-[92px] w-[92px]">
                   {photoIsUrl ? (
-                    <img src={photo} alt="Your profile" className="h-[92px] w-[92px] rounded-full object-cover ring-2 ring-[#c9963f]/40" />
+                    <img src={photo} alt={t("prof.yourProfile")} className="h-[92px] w-[92px] rounded-full object-cover ring-2 ring-[#c9963f]/40" />
                   ) : (
                     <div className="flex h-[92px] w-[92px] items-center justify-center rounded-full bg-gradient-to-br from-[#8f774b] to-[#c9963f] text-3xl font-semibold text-[#f4e6cd] shadow-[0_8px_26px_rgba(143,119,75,0.45)]">
                       {initial}
@@ -272,37 +275,37 @@ export default function Profile() {
                 </div>
                 <label className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#c9963f]/40 px-3.5 py-1.5 text-xs font-medium text-[#d6bd97] transition hover:border-[#c9963f] hover:text-[#f4e6cd]">
                   <input type="file" accept="image/*" className="hidden" onChange={handlePhotoChange} disabled={uploadingPhoto} />
-                  {uploadingPhoto ? "Uploading…" : photoIsUrl ? "Change photo" : "Add a photo"}
+                  {uploadingPhoto ? t("prof.uploading") : photoIsUrl ? t("prof.changePhoto") : t("prof.addPhoto")}
                 </label>
 
                 <h2 className="mt-3 text-xl font-semibold text-[#f4e6cd]" style={inter}>{displayName}</h2>
                 <p className="mt-0.5 text-[13px] text-[#f4e6cd]/60">
-                  {form.username ? `@${form.username}` : "@student"} · {profile?.role === "admin" ? "Admin" : "Student"}
+                  <span lang="en">{form.username ? `@${form.username}` : "@student"}</span> · {profile?.role === "admin" ? t("nav.admin") : t("nav.student")}
                 </p>
 
                 <div className="my-5 h-px bg-white/10" />
 
                 <div className="flex flex-col gap-3.5 text-left">
                   <div className="flex justify-between gap-3 text-[13px]">
-                    <span className="text-[#f4e6cd]/50">Email</span>
+                    <span className="text-[#f4e6cd]/50">{t("prof.email")}</span>
                     <span className="truncate text-right font-medium text-[#f4e6cd]">{user?.email || profile?.email || "—"}</span>
                   </div>
                   <div className="flex justify-between gap-3 text-[13px]">
-                    <span className="text-[#f4e6cd]/50">University</span>
+                    <span className="text-[#f4e6cd]/50">{t("prof.university")}</span>
                     <span className="text-right font-medium text-[#f4e6cd]">{form.university || "—"}</span>
                   </div>
                   <div className="flex justify-between gap-3 text-[13px]">
-                    <span className="text-[#f4e6cd]/50">Department</span>
+                    <span className="text-[#f4e6cd]/50">{t("prof.department")}</span>
                     <span className="text-right font-medium text-[#f4e6cd]">{form.department || "—"}</span>
                   </div>
                   <div className="flex justify-between gap-3 text-[13px]">
-                    <span className="text-[#f4e6cd]/50">Member since</span>
+                    <span className="text-[#f4e6cd]/50">{t("prof.memberSince")}</span>
                     <span className="text-right font-medium text-[#f4e6cd]">{formatMemberSince(profile?.createdAt)}</span>
                   </div>
                 </div>
 
                 <div className="mt-5 grid grid-cols-3 gap-2">
-                  {[["Listings", profile?.listingsCount], ["Services", profile?.servicesCount], ["Saved", profile?.savedCount]].map(([label, n]) => (
+                  {[[t("dash.listings"), profile?.listingsCount], [t("nav.services"), profile?.servicesCount], [t("nav.saved"), profile?.savedCount]].map(([label, n]) => (
                     <div key={label} className="rounded-2xl border border-white/[0.07] bg-black/25 px-1.5 py-2.5">
                       <div className="text-lg font-semibold text-[#d6bd97]">{pad2(n)}</div>
                       <div className="mt-0.5 text-[10px] uppercase tracking-[0.08em] text-[#f4e6cd]/45">{label}</div>
@@ -312,7 +315,7 @@ export default function Profile() {
 
                 <div className="mt-5 text-left">
                   <div className="flex justify-between text-xs text-[#f4e6cd]/65">
-                    <span>Profile completion</span>
+                    <span>{t("prof.completion")}</span>
                     <span className="font-semibold text-[#d6bd97]">{completionPct}%</span>
                   </div>
                   <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/10">
@@ -326,38 +329,38 @@ export default function Profile() {
             <div className="overflow-hidden rounded-[24px] border border-white/10 bg-white/[0.05] shadow-[0_20px_70px_rgba(0,0,0,0.5)] backdrop-blur-xl">
               <div className="h-[3px] bg-[#d6bd97]/80" />
               <div className="p-6 sm:p-7">
-                <h1 className="text-2xl font-semibold text-[#f4e6cd] sm:text-3xl" style={inter}>Edit profile</h1>
-                <p className="mt-1.5 mb-6 text-sm text-[#f4e6cd]/60">A complete, real profile helps other students trust you when buying and selling on campus.</p>
+                <h1 className="text-2xl font-semibold text-[#f4e6cd] sm:text-3xl" style={inter}>{t("prof.edit")}</h1>
+                <p className="mt-1.5 mb-6 text-sm text-[#f4e6cd]/60">{t("prof.editIntro")}</p>
 
                 <div className="space-y-4">
                   <div>
-                    <label className={labelClass} htmlFor="fullName">Full name</label>
-                    <input id="fullName" name="fullName" value={form.fullName} onChange={onChange} placeholder="e.g. Amara Okafor" className={inputClass} />
+                    <label className={labelClass} htmlFor="fullName">{t("prof.fullName")}</label>
+                    <input id="fullName" name="fullName" value={form.fullName} onChange={onChange} placeholder={t("prof.fullNamePh")} className={inputClass} />
                   </div>
                   <div>
-                    <label className={labelClass} htmlFor="username">Username</label>
-                    <input id="username" name="username" value={form.username} onChange={onChange} placeholder="e.g. amara" className={inputClass} />
+                    <label className={labelClass} htmlFor="username">{t("prof.username")}</label>
+                    <input id="username" name="username" value={form.username} onChange={onChange} placeholder={t("prof.usernamePh")} className={inputClass} />
                   </div>
                   <div>
-                    <label className={labelClass} htmlFor="bio">Bio</label>
-                    <textarea id="bio" name="bio" value={form.bio} onChange={onChange} rows={3} placeholder="A sentence or two about you and what you buy or sell." className={`${inputClass} resize-none`} />
+                    <label className={labelClass} htmlFor="bio">{t("prof.bio")}</label>
+                    <textarea id="bio" name="bio" value={form.bio} onChange={onChange} rows={3} placeholder={t("prof.bioPh")} className={`${inputClass} resize-none`} />
                   </div>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <label className={labelClass} htmlFor="university">University</label>
-                      <input id="university" name="university" value={form.university} onChange={onChange} placeholder="e.g. University of Lagos" className={inputClass} />
+                      <label className={labelClass} htmlFor="university">{t("prof.university")}</label>
+                      <input id="university" name="university" value={form.university} onChange={onChange} placeholder={t("prof.universityPh")} className={inputClass} />
                     </div>
                     <div>
-                      <label className={labelClass} htmlFor="department">Department</label>
-                      <input id="department" name="department" value={form.department} onChange={onChange} placeholder="e.g. Computer Science" className={inputClass} />
+                      <label className={labelClass} htmlFor="department">{t("prof.department")}</label>
+                      <input id="department" name="department" value={form.department} onChange={onChange} placeholder={t("prof.departmentPh")} className={inputClass} />
                     </div>
                   </div>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <label className={labelClass} htmlFor="graduationYear">Graduation year (or expected)</label>
+                      <label className={labelClass} htmlFor="graduationYear">{t("prof.gradYear")}</label>
                       <div className="relative">
                         <select id="graduationYear" name="graduationYear" value={form.graduationYear} onChange={onChange} className={`${inputClass} appearance-none pr-10`}>
-                          <option value="" className="bg-[#1e211e]">Select year</option>
+                          <option value="" className="bg-[#1e211e]">{t("prof.selectYear")}</option>
                           {GRAD_YEARS.map((y) => (
                             <option key={y} value={y} className="bg-[#1e211e]">{y}</option>
                           ))}
@@ -366,10 +369,10 @@ export default function Profile() {
                           <path d="M4 6l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                       </div>
-                      <p className="mt-1.5 text-[11px] text-[#f4e6cd]/40">The year you graduated, or expect to.</p>
+                      <p className="mt-1.5 text-[11px] text-[#f4e6cd]/40">{t("prof.gradHint")}</p>
                     </div>
                     <div>
-                      <label className={labelClass} htmlFor="studentId">Student ID</label>
+                      <label className={labelClass} htmlFor="studentId">{t("prof.studentId")}</label>
                       <input id="studentId" name="studentId" value={form.studentId} onChange={onChange} placeholder="e.g. 20/1234" className={inputClass} />
                     </div>
                   </div>
@@ -379,9 +382,9 @@ export default function Profile() {
                   type="button"
                   onClick={handleSave}
                   disabled={saving}
-                  className="group relative mt-7 w-full overflow-hidden rounded-2xl bg-gradient-to-r from-[#8f774b] to-[#c9963f] px-6 py-3.5 text-base font-semibold uppercase tracking-[0.12em] text-[#f4e6cd] transition-all duration-300 hover:-translate-y-0.5 hover:from-[#9c8352] hover:to-[#d6a24a] hover:shadow-[0_10px_30px_rgba(143,119,75,0.45)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-none"
+                  className="group relative mt-7 w-full overflow-hidden rounded-2xl bg-gradient-to-r from-[#8f774b] to-[#c9963f] px-6 py-3.5 text-base font-semibold tracking-[0.04em] text-[#f4e6cd] transition-all duration-300 hover:-translate-y-0.5 hover:from-[#9c8352] hover:to-[#d6a24a] hover:shadow-[0_6px_18px_rgba(143,119,75,0.3)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-none"
                 >
-                  <span className="relative z-10">{saving ? "Saving…" : "Save profile"}</span>
+                  <span className="relative z-10">{saving ? t("prof.saving") : t("prof.save")}</span>
                 </button>
               </div>
             </div>
@@ -391,7 +394,7 @@ export default function Profile() {
 
       {popup.show && (
         <div className={`fixed top-6 right-6 z-50 w-72 max-w-[78vw] rounded-xl p-4 font-semibold text-white shadow-lg animate-slide-in ${popup.ok ? "bg-gradient-to-r from-[#8f774b] to-[#c9963f]" : "bg-gradient-to-r from-red-500 to-rose-500"}`}>
-          {popup.text}
+          {popup.textKey ? t(popup.textKey) : popup.text}
         </div>
       )}
 

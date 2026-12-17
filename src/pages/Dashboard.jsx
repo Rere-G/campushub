@@ -25,13 +25,15 @@ import {
 import { auth, db } from "../services/firebase";
 import mascotGif from "../assets/TS.webp";
 import dashboardBg from "../assets/dashboard-bg.jpg";
-import { ACTIVITY_LIMIT, markActivityRead, timeAgo, useActivity } from "../utils/activity";
+import { ACTIVITY_LIMIT, markActivityRead, useActivity } from "../utils/activity";
+import { timeAgo } from "../i18n/time";
 import { useInbox } from "../utils/inbox";
-import { shortTime } from "../utils/conversations";
+import { previewText, shortTime } from "../utils/conversations";
 import { formatPostPrice } from "../utils/postDetails";
 import { serviceCategoryEmoji } from "../constants/serviceCategories";
 import AnnouncementBanner from "../components/AnnouncementBanner";
 import { removalReasonText } from "../utils/notifications";
+import { useLang } from "../i18n/LanguageContext";
 
 /* ─── Animated counter hook ────────────────────────────────────── */
 function useCountUp(target, duration = 1100, active = false) {
@@ -53,12 +55,13 @@ function useCountUp(target, duration = 1100, active = false) {
 
 /* ─── Individual stat card ──────────────────────────────────────── */
 function StatCard({ label, value, icon: Icon, to, loading, show, delay = 0 }) {
+  const { t } = useLang();
   const num = parseInt(value, 10) || 0;
   const count = useCountUp(num, 1000, show && !loading);
   return (
     <Link
       to={to}
-      aria-label={`${label}: ${loading ? "loading" : num}`}
+      aria-label={`${label}: ${loading ? t("dash.statLoading") : num}`}
       className="block rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-4 text-center transition-all duration-500 hover:-translate-y-1.5 hover:border-[#c9963f]/40 hover:bg-white/[0.08] hover:shadow-[0_14px_28px_rgba(0,0,0,0.3)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c9963f]/60"
       style={{
         opacity: show ? 1 : 0,
@@ -80,16 +83,26 @@ function StatCard({ label, value, icon: Icon, to, loading, show, delay = 0 }) {
 }
 
 /* ─── Time-based greeting ───────────────────────────────────────── */
-function getGreeting() {
+function getGreeting(t) {
   const h = new Date().getHours();
-  if (h < 12) return "Good morning";
-  if (h < 17) return "Good afternoon";
-  return "Good evening";
+  if (h < 12) return t("dash.morning");
+  if (h < 17) return t("dash.afternoon");
+  return t("dash.evening");
+}
+
+// Fill "{name}"-style placeholders with React elements (keeps bold names and
+// titles inside a translated sentence, in whatever word order it uses).
+function fill(template, parts) {
+  return template.split(/(\{\w+\})/).map((piece, i) => {
+    const m = /^\{(\w+)\}$/.exec(piece);
+    return m && m[1] in parts ? <span key={i}>{parts[m[1]]}</span> : piece;
+  });
 }
 
 /* ─── Main Dashboard ────────────────────────────────────────────── */
 export default function Dashboard() {
-  usePageTitle("Dashboard");
+  const { t } = useLang();
+  usePageTitle(t("nav.dashboard"));
   const navigate = useNavigate();
   const [show, setShow] = useState(false);
   const [user, setUser] = useState(null);
@@ -154,7 +167,7 @@ export default function Dashboard() {
     return () => { alive = false; };
   }, [user]);
 
-  const username = profile?.username?.trim() || user?.email?.split("@")[0] || "Student";
+  const username = profile?.username?.trim() || user?.email?.split("@")[0] || t("nav.student");
   const isApproved = profile?.approved === true;
   const isAdmin = profile?.role === "admin";
   const profileCompleted = profile?.profileCompleted === true;
@@ -178,10 +191,10 @@ export default function Dashboard() {
 
   // Slim action row under the greeting (replaces the Quick Actions cards).
   const actions = [
-    { label: "Sell an item", short: "Sell", to: "/marketplace/new", icon: HiOutlinePlusCircle, primary: true },
-    { label: "Offer a service", short: "Offer service", to: "/services/new", icon: HiOutlineWrenchScrewdriver },
-    { label: "Browse", short: "Browse", to: "/marketplace", icon: HiOutlineMagnifyingGlass },
-    { label: "Messages", short: "Chats", to: "/messages", icon: HiOutlineChatBubbleLeftRight, badge: inbox.unreadCount },
+    { label: t("nav.sellItem"), short: t("dash.sell"), to: "/marketplace/new", icon: HiOutlinePlusCircle, primary: true },
+    { label: t("nav.offerService"), short: t("dash.offerShort"), to: "/services/new", icon: HiOutlineWrenchScrewdriver },
+    { label: t("dash.browse"), short: t("dash.browse"), to: "/marketplace", icon: HiOutlineMagnifyingGlass },
+    { label: t("nav.messages"), short: t("dash.chats"), to: "/messages", icon: HiOutlineChatBubbleLeftRight, badge: inbox.unreadCount },
   ];
 
   // Questions other students asked on my listings and services (live).
@@ -194,25 +207,25 @@ export default function Dashboard() {
   const questions = activity.filter((a) => a.kind === "question").length;
   const sellingStats = [
     {
-      label: "Active posts",
+      label: t("dash.activePosts"),
       value: postsReady ? myPosts.filter((p) => p.status === "active").length : null,
       icon: HiOutlineInboxStack,
       to: "/my-listings",
     },
     {
-      label: "Sold",
+      label: t("status.sold"),
       value: postsReady ? myPosts.filter((p) => p.kind === "listing" && p.status === "sold").length : null,
       icon: HiOutlineCheckCircle,
       to: "/my-listings?type=listing",
     },
     {
-      label: "Buyer chats",
+      label: t("dash.buyerChats"),
       value: inbox.loading ? null : inbox.convs.filter((c) => c.role === "selling").length,
       icon: HiOutlineChatBubbleLeftRight,
       to: "/messages",
     },
     {
-      label: "Questions received",
+      label: t("dash.questions"),
       value: activityLoading ? null : questions >= ACTIVITY_LIMIT ? `${ACTIVITY_LIMIT}+` : questions,
       icon: HiOutlineQuestionMarkCircle,
       to: "#activity",
@@ -234,9 +247,9 @@ export default function Dashboard() {
 
   const useStored = counts?.fallback === true;
   const stats = [
-    { label: "Listings", value: useStored ? profile?.listingsCount ?? 0 : counts?.listings ?? 0, icon: HiOutlineShoppingBag, to: "/my-listings?type=listing" },
-    { label: "Services", value: useStored ? profile?.servicesCount ?? 0 : counts?.services ?? 0, icon: HiOutlineWrenchScrewdriver, to: "/my-listings?type=service" },
-    { label: "Saved", value: useStored ? profile?.savedCount ?? 0 : counts?.saved ?? 0, icon: HiOutlineBookmark, to: "/saved" },
+    { label: t("dash.listings"), value: useStored ? profile?.listingsCount ?? 0 : counts?.listings ?? 0, icon: HiOutlineShoppingBag, to: "/my-listings?type=listing" },
+    { label: t("nav.services"), value: useStored ? profile?.servicesCount ?? 0 : counts?.services ?? 0, icon: HiOutlineWrenchScrewdriver, to: "/my-listings?type=service" },
+    { label: t("nav.saved"), value: useStored ? profile?.savedCount ?? 0 : counts?.saved ?? 0, icon: HiOutlineBookmark, to: "/saved" },
   ];
 
   /* ── shared card class ── */
@@ -285,7 +298,7 @@ export default function Dashboard() {
             <div className="flex items-center gap-3">
               <HiOutlineSparkles className="h-4 w-4 shrink-0 text-[#c9963f]" />
               <p className="text-sm text-[#d6bd97]">
-                Your profile is incomplete — finish it to build trust with buyers and sellers.
+                {t("dash.incomplete")}
               </p>
             </div>
             <Link
@@ -293,7 +306,7 @@ export default function Dashboard() {
               className="shrink-0 rounded-xl px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-[#d6bd97] transition-all hover:bg-[#c9963f]/15"
               style={{ border: "1px solid rgba(201,150,63,0.35)" }}
             >
-              Finish
+              {t("dash.finish")}
             </Link>
           </div>
         )}
@@ -315,7 +328,7 @@ export default function Dashboard() {
                     className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#d6bd97]"
                     style={{ border: "1px solid rgba(201,150,63,0.35)", background: "rgba(201,150,63,0.12)" }}
                   >
-                    <HiOutlineShieldCheck className="h-3 w-3" /> Admin
+                    <HiOutlineShieldCheck className="h-3 w-3" /> {t("nav.admin")}
                   </span>
                 )}
                 {isApproved && !isAdmin && (
@@ -323,13 +336,13 @@ export default function Dashboard() {
                     className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300"
                     style={{ border: "1px solid rgba(16,185,129,0.3)", background: "rgba(16,185,129,0.10)" }}
                   >
-                    <HiOutlineCheckBadge className="h-3 w-3" /> Approved
+                    <HiOutlineCheckBadge className="h-3 w-3" /> {t("dash.approved")}
                   </span>
                 )}
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-3">
                 <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl" style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}>
-                  Dashboard
+                  {t("nav.dashboard")}
                 </h1>
                 {unreadCount > 0 && (
                   <a
@@ -338,7 +351,7 @@ export default function Dashboard() {
                     style={{ border: "1px solid rgba(201,150,63,0.45)", background: "rgba(201,150,63,0.18)" }}
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-[#c9963f] shadow-[0_0_6px_#c9963f]" />
-                    {unreadCount} new
+                    {t("dash.newCount", { n: unreadCount })}
                   </a>
                 )}
               </div>
@@ -360,12 +373,12 @@ export default function Dashboard() {
             <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#c9963f]/[0.10] blur-3xl" />
             <div className="relative z-10 flex items-center gap-5">
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] uppercase tracking-[0.42em] text-white/35">{getGreeting()}</p>
+                <p className="text-[11px] uppercase tracking-[0.42em] text-white/35">{getGreeting(t)}</p>
                 <h2 className="mt-2 truncate text-3xl font-bold leading-tight text-white sm:text-4xl" style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}>
                   {loadingProfile ? <span className="inline-block h-9 w-44 animate-pulse rounded-xl bg-white/10" /> : username}
                 </h2>
                 <p className="mt-2 max-w-md text-sm leading-6 text-white/45">
-                  Here's what's happening with your posts and chats.
+                  {t("dash.intro")}
                 </p>
               </div>
               <img
@@ -383,13 +396,15 @@ export default function Dashboard() {
                 {
                   to: "/messages",
                   icon: HiOutlineChatBubbleLeftRight,
-                  text: inbox.unreadCount ? `${inbox.unreadCount} unread chat${inbox.unreadCount === 1 ? "" : "s"}` : "No unread chats",
+                  text: inbox.unreadCount
+                    ? t(inbox.unreadCount === 1 ? "dash.unreadChats.one" : "dash.unreadChats.other", { n: inbox.unreadCount })
+                    : t("dash.noUnreadChats"),
                   hot: inbox.unreadCount > 0,
                 },
                 {
                   to: "#activity",
                   icon: HiOutlineQuestionMarkCircle,
-                  text: unreadCount ? `${unreadCount} new in Activity` : "Activity all read",
+                  text: unreadCount ? t("dash.newInActivity", { n: unreadCount }) : t("dash.activityRead"),
                   hot: unreadCount > 0,
                 },
                 ...(isAdmin
@@ -398,7 +413,7 @@ export default function Dashboard() {
                       {
                         to: "/Profile",
                         icon: HiOutlineCheckCircle,
-                        text: completionPct >= 100 ? "Profile complete" : `Profile ${completionPct}% complete`,
+                        text: completionPct >= 100 ? t("dash.profileComplete") : t("dash.profilePct", { n: completionPct }),
                         hot: completionPct < 100,
                       },
                     ]),
@@ -471,7 +486,7 @@ export default function Dashboard() {
                   {/^https?:\/\//i.test(profile?.profilePhoto || "") ? (
                     <img
                       src={profile.profilePhoto}
-                      alt="Your profile"
+                      alt={t("prof.yourProfile")}
                       className="absolute inset-0 h-full w-full rounded-2xl object-cover"
                     />
                   ) : (
@@ -492,14 +507,14 @@ export default function Dashboard() {
                   <p className="mt-1 break-all text-sm text-white/40">{user?.email}</p>
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
                     <span className="inline-flex h-6 items-center rounded-lg border border-white/10 bg-white/[0.05] px-2.5 text-[10px] font-semibold uppercase tracking-wider text-white/50">
-                      {isAdmin ? "Admin" : "Student"}
+                      {isAdmin ? t("nav.admin") : t("nav.student")}
                     </span>
                     {isApproved && (
                       <span
                         className="inline-flex h-6 items-center gap-1 rounded-lg px-2.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-400"
                         style={{ border: "1px solid rgba(16,185,129,0.28)", background: "rgba(16,185,129,0.10)" }}
                       >
-                        <HiOutlineCheckBadge className="h-3 w-3" /> Approved
+                        <HiOutlineCheckBadge className="h-3 w-3" /> {t("dash.approved")}
                       </span>
                     )}
                   </div>
@@ -521,7 +536,7 @@ export default function Dashboard() {
                 >
                   <div className="mb-2 flex items-center justify-between">
                     <p className="text-xs font-bold uppercase tracking-wider text-[#c9963f]/70">
-                      Profile
+                      {t("dash.profile")}
                     </p>
                     <p className="text-xs text-[#c9963f]/60">{completionPct}%</p>
                   </div>
@@ -536,7 +551,7 @@ export default function Dashboard() {
                     />
                   </div>
                   <p className="mt-2 text-[11px] text-white/35">
-                    Finish your profile to unlock full access.
+                    {t("dash.unlock")}
                   </p>
                 </div>
               )}
@@ -546,7 +561,7 @@ export default function Dashboard() {
                   to="/Profile"
                   className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl border border-white/[0.08] bg-white/[0.05] text-sm font-semibold uppercase tracking-[0.14em] text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/[0.09]"
                 >
-                  View Profile
+                  {t("dash.viewProfile")}
                 </Link>
               </div>
             </div>
@@ -555,7 +570,7 @@ export default function Dashboard() {
 
         {/* ── Selling stats (stage 18b) ── */}
         <section
-          aria-label="Selling stats"
+          aria-label={t("dash.sellingStats")}
           className={`mt-6 grid grid-cols-2 gap-3 transition-all duration-700 delay-100 lg:grid-cols-4 ${
             show ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"
           }`}
@@ -592,17 +607,17 @@ export default function Dashboard() {
             }`}
           >
             <TopLine via="rgba(201,150,63,0.45)" />
-            <CardHead eyebrow="Selling" title="My posts" linkTo="/my-listings" linkLabel="Manage" />
+            <CardHead eyebrow={t("dash.selling")} title={t("dash.myPosts")} linkTo="/my-listings" linkLabel={t("dash.manage")} />
             {myPosts === null ? (
               <RowSkeleton />
             ) : myPosts === "error" ? (
-              <CardMessage icon={HiOutlineExclamationTriangle} text="Couldn't load your posts." sub="Refresh the page to try again." />
+              <CardMessage icon={HiOutlineExclamationTriangle} text={t("dash.postsErr")} sub={t("dash.refresh")} />
             ) : myPosts.length === 0 ? (
               <CardMessage
                 icon={HiOutlineShoppingBag}
-                text="No posts yet"
-                sub="Sell something you no longer need, or offer a skill."
-                action={{ to: "/marketplace/new", label: "Sell your first item" }}
+                text={t("dash.noPosts")}
+                sub={t("dash.noPostsBody")}
+                action={{ to: "/marketplace/new", label: t("dash.sellFirst") }}
               />
             ) : (
               <ul className="relative z-10 space-y-2">
@@ -625,7 +640,7 @@ export default function Dashboard() {
                         <span className="block truncate text-sm font-semibold text-white">{p.title}</span>
                         <span className="mt-0.5 block text-xs text-[#d6bd97]">
                           {formatPostPrice(p)}
-                          <span className="text-white/35"> · {p.kind === "listing" ? "Listing" : "Service"}</span>
+                          <span className="text-white/35"> · {p.kind === "listing" ? t("saved.typeListing") : t("saved.typeService")}</span>
                         </span>
                       </span>
                       <StatusChip post={p} />
@@ -643,21 +658,21 @@ export default function Dashboard() {
           >
             <TopLine via="rgba(214,189,151,0.45)" />
             <CardHead
-              eyebrow={inbox.unreadCount > 0 ? `${inbox.unreadCount} unread` : "Chats"}
-              title="Messages"
+              eyebrow={inbox.unreadCount > 0 ? t("dash.unreadN", { n: inbox.unreadCount }) : t("dash.chats")}
+              title={t("nav.messages")}
               linkTo="/messages"
-              linkLabel="Open"
+              linkLabel={t("dash.open")}
             />
             {inbox.loading ? (
               <RowSkeleton round />
             ) : inbox.error ? (
-              <CardMessage icon={HiOutlineExclamationTriangle} text="Couldn't load your messages." sub="Refresh the page to try again." />
+              <CardMessage icon={HiOutlineExclamationTriangle} text={t("dash.msgErr")} sub={t("dash.refresh")} />
             ) : inbox.convs.length === 0 ? (
               <CardMessage
                 icon={HiOutlineChatBubbleLeftRight}
-                text="No messages yet"
-                sub="Tap Message on any listing or service to start a chat."
-                action={{ to: "/marketplace", label: "Browse Marketplace" }}
+                text={t("inbox.empty")}
+                sub={t("inbox.startHint")}
+                action={{ to: "/marketplace", label: t("inbox.browse") }}
               />
             ) : (
               <ul className="relative z-10 space-y-2">
@@ -678,14 +693,18 @@ export default function Dashboard() {
                       <span className="min-w-0 flex-1">
                         <span className="flex items-baseline justify-between gap-2">
                           <span className={`truncate text-sm ${c.unread ? "font-bold text-white" : "font-semibold text-white/85"}`}>{c.otherName}</span>
-                          <span className="shrink-0 text-[11px] text-white/35">{shortTime(c.updated)}</span>
+                          <span className="shrink-0 text-[11px] text-white/35">{shortTime(c.updated, t)}</span>
                         </span>
                         <span className="block truncate text-[11px] text-[#d6bd97]/75">{c.itemTitle}</span>
                         <span className={`block truncate text-[13px] ${c.unread ? "text-white/80" : "text-white/40"}`}>
-                          {c.lastMessage ? `${c.lastSenderId === user?.uid ? "You: " : ""}${c.lastMessage}` : "No messages yet"}
+                          {c.lastMessage
+                            ? c.lastSenderId === user?.uid
+                              ? t("inbox.youPrefix", { text: previewText(c.lastMessage, t) })
+                              : previewText(c.lastMessage, t)
+                            : t("inbox.noMessagesYet")}
                         </span>
                       </span>
-                      {c.unread && <span className="h-2 w-2 shrink-0 rounded-full bg-[#c9963f]" aria-label="Unread" />}
+                      {c.unread && <span className="h-2 w-2 shrink-0 rounded-full bg-[#c9963f]" aria-label={t("dash.unread")} />}
                     </Link>
                   </li>
                 ))}
@@ -709,16 +728,16 @@ export default function Dashboard() {
               <div className="mb-5 flex items-center justify-between gap-3">
                 <div>
                   <p className="text-[11px] uppercase tracking-[0.38em] text-white/35">
-                    Notifications
+                    {t("dash.notifications")}
                   </p>
-                  <h3 className="mt-2 text-2xl font-bold text-white" style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}>Activity</h3>
+                  <h3 className="mt-2 text-2xl font-bold text-white" style={{ fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" }}>{t("dash.activity")}</h3>
                 </div>
                 <div className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.05]">
                   <HiOutlineBellAlert className={`h-4 w-4 ${unreadCount > 0 ? "text-[#d6bd97]" : "text-white/50"}`} />
                   {unreadCount > 0 && (
                     <span
                       className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#c9963f] px-1 text-[10px] font-bold text-[#1a120a] shadow-[0_0_10px_rgba(201,150,63,0.6)]"
-                      aria-label={`${unreadCount} unread`}
+                      aria-label={t("nav.unread", { n: unreadCount })}
                     >
                       {unreadCount > 9 ? "9+" : unreadCount}
                     </span>
@@ -736,7 +755,7 @@ export default function Dashboard() {
                     style={{ border: "1px solid rgba(201,150,63,0.30)" }}
                   >
                     <HiOutlineCheck className="h-3.5 w-3.5" />
-                    {marking ? "Marking…" : "Mark all as read"}
+                    {marking ? t("dash.marking") : t("dash.markAll")}
                   </button>
                 </div>
               )}
@@ -756,8 +775,8 @@ export default function Dashboard() {
               ) : activityError ? (
                 <div className="flex flex-col items-center rounded-[18px] border border-white/[0.08] bg-white/[0.03] px-4 py-8 text-center">
                   <HiOutlineExclamationTriangle className="h-5 w-5 text-red-300/70" />
-                  <p className="mt-2 text-sm text-white/60">Couldn't load your activity.</p>
-                  <p className="mt-1 text-xs text-white/35">Refresh the page to try again.</p>
+                  <p className="mt-2 text-sm text-white/60">{t("dash.activityErr")}</p>
+                  <p className="mt-1 text-xs text-white/35">{t("dash.refresh")}</p>
                 </div>
               ) : activity.length > 0 ? (
                 <ul className="ch-scroll ch-fade-bottom -mr-3 max-h-[420px] space-y-2.5 overflow-y-auto py-1 pb-6 pr-3">
@@ -775,7 +794,7 @@ export default function Dashboard() {
                         {unread && (
                           <span
                             className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#c9963f] shadow-[0_0_6px_#c9963f]"
-                            aria-label="Unread"
+                            aria-label={t("dash.unread")}
                           />
                         )}
                       </>
@@ -807,10 +826,10 @@ export default function Dashboard() {
                     <HiOutlineBellAlert className="h-5 w-5 text-white/40" />
                   </div>
                   <p className="mt-3 text-sm font-semibold text-white/70">
-                    No activity yet
+                    {t("dash.noActivity")}
                   </p>
                   <p className="mt-1 max-w-[240px] text-sm leading-6 text-white/35">
-                    Questions on your posts and updates from moderators will show up here.
+                    {t("dash.noActivityBody")}
                   </p>
                 </div>
               )}
@@ -827,7 +846,7 @@ export default function Dashboard() {
           <p className="text-[11px] uppercase tracking-[0.32em] text-white/20">
             CampusHub © {new Date().getFullYear()}
           </p>
-          <p className="text-[11px] text-white/15">Student Marketplace</p>
+          <p className="text-[11px] text-white/15">{t("dash.footer")}</p>
         </footer>
       </div>
     </div>
@@ -843,7 +862,7 @@ function ActivityIcon({ item }) {
         {item.authorPhoto ? (
           <img src={item.authorPhoto} alt="" className="h-full w-full object-cover" />
         ) : (
-          item.authorName.slice(0, 1).toUpperCase()
+          (item.authorName || "S").slice(0, 1).toUpperCase()
         )}
       </div>
     );
@@ -865,10 +884,11 @@ function ActivityIcon({ item }) {
 }
 
 function ActivityText({ item }) {
-  const noun = item.itemType === "service" ? "service" : "listing";
+  const { t } = useLang();
+  const title = <span className="font-semibold text-[#d6bd97]">{item.itemTitle}</span>;
   const meta = (label) => (
     <p className="mt-1 text-[11px] text-white/30">
-      {label} · {timeAgo(item.createdAt)}
+      {label} · {timeAgo(item.createdAt, t)}
     </p>
   );
 
@@ -876,14 +896,12 @@ function ActivityText({ item }) {
     return (
       <>
         <p className="text-sm leading-5 text-white/70">
-          <span className="font-semibold text-white">{item.authorName}</span>{" "}
-          asked on{" "}
-          <span className="font-semibold text-[#d6bd97]">{item.itemTitle}</span>
+          {fill(t("act.asked"), { name: <span className="font-semibold text-white">{item.authorName || t("nav.student")}</span>, title })}
         </p>
         <p className="mt-1 line-clamp-2 break-words text-[13px] leading-5 text-white/45">“{item.text}”</p>
         <p className="mt-1 flex items-center gap-1.5 text-[11px] text-white/30">
           <HiOutlineChatBubbleLeftRight className="h-3 w-3" />
-          {item.itemType === "listing" ? "Listing" : "Service"} · {timeAgo(item.createdAt)}
+          {item.itemType === "listing" ? t("saved.typeListing") : t("saved.typeService")} · {timeAgo(item.createdAt, t)}
         </p>
       </>
     );
@@ -893,11 +911,10 @@ function ActivityText({ item }) {
     return (
       <>
         <p className="text-sm leading-5 text-white/70">
-          A moderator removed your {noun}{" "}
-          <span className="font-semibold text-[#d6bd97]">{item.itemTitle}</span>
+          {fill(t(item.itemType === "service" ? "act.removedService" : "act.removedListing"), { title })}
         </p>
-        <p className="mt-1 text-[13px] leading-5 text-white/45">Reason: {removalReasonText(item.reason)}.</p>
-        {meta("Moderation")}
+        <p className="mt-1 text-[13px] leading-5 text-white/45">{t("act.reason", { reason: removalReasonText(item.reason, t) })}</p>
+        {meta(t("act.moderation"))}
       </>
     );
   }
@@ -905,9 +922,9 @@ function ActivityText({ item }) {
   if (item.kind === "account_approved") {
     return (
       <>
-        <p className="text-sm font-semibold leading-5 text-white">Your account was approved</p>
-        <p className="mt-1 text-[13px] leading-5 text-white/45">Welcome to CampusHub! You can now post, save and ask questions.</p>
-        {meta("Account")}
+        <p className="text-sm font-semibold leading-5 text-white">{t("act.approved")}</p>
+        <p className="mt-1 text-[13px] leading-5 text-white/45">{t("act.welcome")}</p>
+        {meta(t("act.account"))}
       </>
     );
   }
@@ -915,17 +932,17 @@ function ActivityText({ item }) {
   if (item.kind === "report_handled") {
     const outcome =
       item.outcome === "dismissed"
-        ? "We looked and left it up. Thanks for telling us."
+        ? t("act.dismissed")
         : item.outcome === "banned"
-        ? "We took action. Thanks for keeping CampusHub safe."
-        : "We removed it. Thanks for keeping CampusHub safe.";
+        ? t("act.banned")
+        : t("act.removedIt");
     return (
       <>
         <p className="text-sm leading-5 text-white/70">
-          Your report on <span className="font-semibold text-[#d6bd97]">{item.itemTitle}</span> was reviewed
+          {fill(t("act.reportReviewed"), { title })}
         </p>
         <p className="mt-1 text-[13px] leading-5 text-white/45">{outcome}</p>
-        {meta("Report")}
+        {meta(t("act.report"))}
       </>
     );
   }
@@ -987,16 +1004,18 @@ function CardMessage({ icon: Icon, text, sub, action }) {
   );
 }
 
+// labels are translation keys
 const STATUS_LOOK = {
-  active: { label: "Active", cls: "border-emerald-400/30 bg-emerald-400/10 text-emerald-300" },
-  sold: { label: "Sold", cls: "border-[#c9963f]/35 bg-[#c9963f]/12 text-[#e8c88f]" },
-  paused: { label: "Paused", cls: "border-white/15 bg-white/[0.06] text-white/55" },
-  removed: { label: "Removed", cls: "border-red-400/30 bg-red-400/10 text-red-300" },
+  active: { label: "ml.fActive", cls: "border-emerald-400/30 bg-emerald-400/10 text-emerald-300" },
+  sold: { label: "status.sold", cls: "border-[#c9963f]/35 bg-[#c9963f]/12 text-[#e8c88f]" },
+  paused: { label: "status.paused", cls: "border-white/15 bg-white/[0.06] text-white/55" },
+  removed: { label: "status.removed", cls: "border-red-400/30 bg-red-400/10 text-red-300" },
 };
 
 function StatusChip({ post }) {
+  const { t } = useLang();
   const look = STATUS_LOOK[post.status] || STATUS_LOOK.active;
-  const label = post.status === "removed" && post.removedByAdmin ? "Removed by mod" : look.label;
+  const label = post.status === "removed" && post.removedByAdmin ? t("dash.removedByMod") : t(look.label);
   return (
     <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${look.cls}`}>
       {label}
