@@ -81,12 +81,25 @@ export function useConversations(uid) {
 }
 
 // "2m", "3h", "Tue", "12 Oct" — short times for the inbox.
-export function shortTime(d) {
+// Pass t (from useLang) for the current language; without it, English.
+export function shortTime(d, t) {
   if (!d) return "";
   const secs = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
-  if (secs < 60) return "now";
-  if (secs < 3600) return `${Math.floor(secs / 60)}m`;
-  if (secs < 86400) return `${Math.floor(secs / 3600)}h`;
+  if (secs < 60) return t ? t("inbox.now") : "now";
+  if (secs < 3600) return t ? t("inbox.min", { n: Math.floor(secs / 60) }) : `${Math.floor(secs / 60)}m`;
+  if (secs < 86400) return t ? t("inbox.hour", { n: Math.floor(secs / 3600) }) : `${Math.floor(secs / 3600)}h`;
   if (secs < 7 * 86400) return d.toLocaleDateString([], { weekday: "short" });
   return d.toLocaleDateString([], { day: "numeric", month: "short" });
+}
+
+// Stage 19-2c: chat previews are saved as text when a message is sent, so the
+// fixed ones (deleted, offer, meetup) are translated when shown.
+export function previewText(text, t) {
+  if (!text) return "";
+  if (text === "This message was deleted") return t("chat.deleted");
+  const offer = /^Offer: (.+)$/.exec(text);
+  if (offer) return t("chat.prevOffer", { price: offer[1] });
+  const meet = /^Meetup: (.+)$/.exec(text);
+  if (meet) return t("chat.prevMeetup", { detail: meet[1] });
+  return text;
 }

@@ -140,16 +140,12 @@ export async function setReaction({ convId, msgId, uid, current, next }) {
   await updateDoc(ref, { [`reactions.${uid}`]: current === next ? deleteField() : next });
 }
 
-// Ready-made first messages, by role and item type.
+// Ready-made messages, by role and item type. Stage 19-2c: returns
+// translation keys (qr.<b|s><l|s>.1-4); the chat shows and sends them in the
+// user's language. b/s = buyer/seller, l/s = listing/service.
 export function quickMessages({ isBuyer, isListing }) {
-  if (!isBuyer) {
-    return isListing
-      ? ["Yes, it's still available.", "Sorry, it's already sold.", "The price is fixed.", "When are you free to meet?"]
-      : ["Yes, I'm available.", "Sorry, I'm fully booked right now.", "The price is fixed.", "When suits you?"];
-  }
-  return isListing
-    ? ["Is this still available?", "Can we negotiate the price?", "Can you send more photos?", "When can we meet on campus?"]
-    : ["Are you available this week?", "What's included in the price?", "How long does it usually take?", "Can we discuss the price?"];
+  const set = `qr.${isBuyer ? "b" : "s"}${isListing ? "l" : "s"}`;
+  return [1, 2, 3, 4].map((n) => `${set}.${n}`);
 }
 
 // ---- Stage 15f: offers, typing ----

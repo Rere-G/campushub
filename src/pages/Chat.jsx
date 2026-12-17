@@ -51,23 +51,27 @@ import {
   setReaction,
   spotLabel,
 } from "../utils/chat";
+import { useLang } from "../i18n/LanguageContext";
 
 const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 const timeOfDay = (d) => (d ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "");
 const monthYear = (d) => (d ? d.toLocaleDateString([], { month: "short", year: "numeric" }) : "");
 const GROUP_GAP_MS = 5 * 60 * 1000;
 
-const dayLabel = (d) => {
-  if (!d) return "Today";
+const dayLabel = (d, t) => {
+  if (!d) return t("chat.today");
   const today = new Date();
   const start = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const diff = Math.round((start(today) - start(d)) / 86400000);
-  if (diff === 0) return "Today";
-  if (diff === 1) return "Yesterday";
+  if (diff === 0) return t("chat.today");
+  if (diff === 1) return t("chat.yesterday");
   return d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
 };
 
-const STATUS_TEXT = { active: "Available", sold: "Sold", paused: "Paused", removed: "Removed" };
+// translation keys
+const STATUS_TEXT = { active: "chat.available", sold: "status.sold", paused: "status.paused", removed: "status.removed" };
+// Meetup spot name in the current language (spot keys match the post spots).
+const spotName = (key, t) => (["library", "canteen", "student_union", "main_gate", "sports_centre"].includes(key) ? t(`spot.${key}`) : spotLabel(key));
 
 // One conversation about one item. Stage 15d: grouped bubbles, start-of-chat
 // item card, sold/removed banner, suggestions, reply, reactions, edit/delete.
@@ -78,7 +82,8 @@ export default function Chat() {
   const [conv, setConv] = useState(null);
   const [notFound, setNotFound] = useState(false);
   const [other, setOther] = useState(null);
-  usePageTitle(other?.name?.trim() ? `Chat with ${other.name.trim()}` : "Messages");
+  const { t } = useLang();
+  usePageTitle(other?.name?.trim() ? t("chat.titleWith", { name: other.name.trim() }) : t("inbox.title"));
   const [item, setItem] = useState(null);
   const [messages, setMessages] = useState([]);
   const [loadingMsgs, setLoadingMsgs] = useState(true);
@@ -107,8 +112,8 @@ export default function Chat() {
   // "Now", refreshed every 30 s, so Edit disappears when the 15-minute window ends.
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 30000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(timer);
   }, []);
 
   const listRef = useRef(null);
@@ -257,8 +262,8 @@ export default function Chat() {
 
   useEffect(() => {
     if (!notice) return;
-    const t = setTimeout(() => setNotice(""), 3500);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setNotice(""), 3500);
+    return () => clearTimeout(timer);
   }, [notice]);
 
   const latestId = messages.length ? messages[messages.length - 1].id : null;
@@ -273,7 +278,7 @@ export default function Chat() {
       nearBottom.current = true;
       if (editing && body === undefined) {
         if (!canEdit(editing, uid)) {
-          setNotice("You can only edit a message for 15 minutes after sending it.");
+          setNotice(t("chat.errEditWindow"));
         } else {
           await editMessage({ conv, uid, msg: editing, text: value, isLatest: editing.id === latestId });
         }
@@ -288,7 +293,7 @@ export default function Chat() {
       inputRef.current?.focus();
     } catch (err) {
       console.error("Send failed:", err);
-      setNotice("Couldn't send. Check your connection and try again.");
+      setNotice(t("chat.errSend"));
     } finally {
       setSending(false);
     }
@@ -320,8 +325,8 @@ export default function Chat() {
     const next = !meetOpen;
     closePanels();
     if (next && !meetDate) {
-      const t = new Date(Date.now() + 24 * 60 * 60 * 1000);
-      setMeetDate(`${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`);
+      const d = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      setMeetDate(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
     }
     setMeetOpen(next);
   };
@@ -341,7 +346,7 @@ export default function Chat() {
       setOfferAmount("");
     } catch (err) {
       console.error("Offer failed:", err);
-      setNotice("Couldn't send the offer. Try again.");
+      setNotice(t("chat.errOffer"));
     } finally {
       setSending(false);
     }
@@ -353,8 +358,8 @@ export default function Chat() {
     meetAt.getTime() > now + 5 * 60 * 1000 &&
     meetAt.getTime() < now + (MEET_MAX_DAYS * 24 - 1) * 60 * 60 * 1000;
   const toDateInput = (ms) => {
-    const t = new Date(ms);
-    return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+    const d = new Date(ms);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   };
   const submitMeet = async () => {
     if (!meetOk || sending) return;
@@ -365,7 +370,7 @@ export default function Chat() {
       setMeetOpen(false);
     } catch (err) {
       console.error("Meetup failed:", err);
-      setNotice("Couldn't send the meetup proposal. Try again.");
+      setNotice(t("chat.errMeet"));
     } finally {
       setSending(false);
     }
@@ -376,7 +381,7 @@ export default function Chat() {
       await answerProposal({ convId: conv.id, msgId: m.id, status });
     } catch (err) {
       console.error("Answer failed:", err);
-      setNotice("Couldn't update that. It may already have been answered.");
+      setNotice(t("chat.errAnswer"));
     }
   };
 
@@ -386,7 +391,7 @@ export default function Chat() {
     setHeaderMenu(false);
     if (reported) return;
     if (!reportTarget) {
-      setNotice("There's no message from them to report yet.");
+      setNotice(t("chat.errNoReportTarget"));
       return;
     }
     setReportOpen(true);
@@ -396,7 +401,7 @@ export default function Chat() {
       await submitChatReport({ uid, conv, msg: reportTarget, reason, note });
       setReported(true);
       setReportOpen(false);
-      setNotice("Thanks. An admin will review this chat.");
+      setNotice(t("chat.reportThanks"));
       return null;
     } catch (err) {
       console.error("Chat report failed:", err);
@@ -404,13 +409,13 @@ export default function Chat() {
         if (await hasReportedChat(uid, conv.id)) {
           setReported(true);
           setReportOpen(false);
-          setNotice("You've already reported this chat.");
+          setNotice(t("chat.reportAlready"));
           return null;
         }
       } catch {
         /* fall through */
       }
-      return "Couldn't send your report. If they just deleted that message, try again.";
+      return t("chat.reportErr");
     }
   };
 
@@ -440,7 +445,7 @@ export default function Chat() {
   const startEdit = (m) => {
     setSheetFor(null);
     if (!canEdit(m, uid)) {
-      setNotice("You can only edit a message for 15 minutes after sending it.");
+      setNotice(t("chat.errEditWindow"));
       return;
     }
     setReplyTo(null);
@@ -458,7 +463,7 @@ export default function Chat() {
       }
     } catch (err) {
       console.error("Delete failed:", err);
-      setNotice("Couldn't delete that message. Try again.");
+      setNotice(t("chat.errDelete"));
     }
   };
   const react = async (m, key) => {
@@ -467,7 +472,7 @@ export default function Chat() {
       await setReaction({ convId: conv.id, msgId: m.id, uid, current: m.reactions?.[uid], next: key });
     } catch (err) {
       console.error("Reaction failed:", err);
-      setNotice("Couldn't add the reaction. Try again.");
+      setNotice(t("chat.errReact"));
     }
   };
   const jumpTo = (id) => {
@@ -483,7 +488,7 @@ export default function Chat() {
     const out = [];
     let prev = null;
     for (const m of messages) {
-      const label = dayLabel(m.at);
+      const label = dayLabel(m.at, t);
       if (!out.length || out[out.length - 1].label !== label) {
         out.push({ label, runs: [] });
         prev = null;
@@ -497,17 +502,17 @@ export default function Chat() {
       prev = m;
     }
     return out;
-  }, [messages]);
+  }, [messages, t]);
 
   if (notFound) {
     return (
       <Frame>
         <div className="m-auto max-w-sm px-6 text-center">
           <HiOutlineExclamationTriangle className="mx-auto h-7 w-7 text-red-300/70" />
-          <h1 className="mt-3 text-lg font-semibold text-white" style={inter}>Chat not found</h1>
-          <p className="mt-1 text-sm text-white/45">It doesn't exist, or you're not part of it.</p>
+          <h1 className="mt-3 text-lg font-semibold text-white" style={inter}>{t("chat.notFound")}</h1>
+          <p className="mt-1 text-sm text-white/45">{t("chat.notFoundBody")}</p>
           <Link to="/dashboard" className="mt-5 inline-flex h-10 items-center rounded-xl border border-white/10 bg-white/[0.05] px-4 text-sm font-semibold text-white/80 hover:bg-white/[0.09]">
-            Back to Dashboard
+            {t("form.backToDashboard")}
           </Link>
         </div>
       </Frame>
@@ -516,27 +521,26 @@ export default function Chat() {
 
   const isListing = conv?.itemType === "listing";
   const isBuyer = conv?.buyerId === uid;
-  const noun = isListing ? "listing" : "service";
   const itemPath = conv ? `/${isListing ? "marketplace" : "services"}/${conv.itemId}` : "/dashboard";
-  const otherName = other?.name?.trim() || "Student";
+  const otherName = other?.name?.trim() || t("nav.student");
   const otherFirst = otherName.split(" ")[0];
   const otherPhoto = /^https?:\/\//i.test(other?.photo || "") ? other.photo : "";
   const since = other?.memberSince?.toDate?.() ?? null;
   const subline =
-    [other?.department?.trim(), since ? `Member since ${monthYear(since)}` : ""].filter(Boolean).join(" · ") ||
-    (other ? "CampusHub member" : "");
-  const roleLabel = conv ? (isBuyer ? (isListing ? "Seller" : "Provider") : "Interested") : "";
+    [other?.department?.trim(), since ? t("chat.memberSince", { date: monthYear(since) }) : ""].filter(Boolean).join(" · ") ||
+    (other ? t("detail.member") : "");
+  const roleLabel = conv ? (isBuyer ? (isListing ? t("qv.seller") : t("qv.provider")) : t("chat.interested")) : "";
   const itemPhoto = item?.photos?.[0] || "";
   const itemTitle = item?.title || conv?.itemTitle || "";
   const itemState = item?.missing ? "removed" : item?.status || "active";
   const suggestions = conv ? quickMessages({ isBuyer, isListing }) : [];
-  const nameOf = (id) => (id === uid ? "You" : otherFirst);
+  const nameOf = (id) => (id === uid ? t("chat.you") : otherFirst);
   // "Sent" / "Seen" under my message when it's the latest in the chat.
   const latest = messages[messages.length - 1];
   const otherReadAt = conv ? conv[conv.buyerId === uid ? "sellerReadAt" : "buyerReadAt"]?.toDate?.() ?? null : null;
   const receiptFor =
     latest && latest.senderId === uid && !latest.deleted
-      ? { id: latest.id, text: otherReadAt && latest.at && otherReadAt >= latest.at ? "Seen" : "Sent" }
+      ? { id: latest.id, text: otherReadAt && latest.at && otherReadAt >= latest.at ? t("chat.seen") : t("chat.sent") }
       : null;
 
   return (
@@ -546,7 +550,7 @@ export default function Chat() {
         <button
           type="button"
           onClick={() => navigate("/messages")}
-          aria-label="Back to messages"
+          aria-label={t("chat.backMessages")}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#d6bd97] transition-colors hover:bg-white/[0.06] md:hidden"
         >
           <HiOutlineArrowLeft className="h-5 w-5" />
@@ -570,7 +574,7 @@ export default function Chat() {
             <button
               type="button"
               onClick={() => setHeaderMenu((v) => !v)}
-              aria-label="Chat options"
+              aria-label={t("chat.options")}
               aria-haspopup="menu"
               aria-expanded={headerMenu}
               className="flex h-10 w-10 items-center justify-center rounded-xl text-white/50 transition-colors hover:bg-white/[0.06] hover:text-white"
@@ -579,7 +583,7 @@ export default function Chat() {
             </button>
             {headerMenu && (
               <>
-                <button type="button" aria-label="Close menu" className="fixed inset-0 z-30 cursor-default" onClick={() => setHeaderMenu(false)} />
+                <button type="button" aria-label={t("chat.closeMenu")} className="fixed inset-0 z-30 cursor-default" onClick={() => setHeaderMenu(false)} />
                 <div role="menu" className="absolute right-0 top-full z-40 mt-1 w-56 overflow-hidden rounded-xl border border-white/10 bg-[#15110b] shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
                   <button
                     type="button"
@@ -589,7 +593,7 @@ export default function Chat() {
                     className="flex w-full items-center gap-2.5 px-3.5 py-3 text-left text-sm text-red-300 transition-colors hover:bg-red-500/10 disabled:cursor-default disabled:text-white/40 disabled:hover:bg-transparent"
                   >
                     <HiOutlineFlag className="h-4 w-4" />
-                    {reported ? "You reported this chat" : "Report this chat"}
+                    {reported ? t("chat.reportDone") : t("report.title.chat")}
                   </button>
                 </div>
               </>
@@ -605,7 +609,7 @@ export default function Chat() {
             <span className="min-w-0">
               <span className="block truncate text-[13px] font-semibold text-white">{itemTitle}</span>
               <span className="block truncate text-[11px] text-white/45">
-                {item?.missing ? "No longer available" : item ? `${formatPostPrice(item)} · ${STATUS_TEXT[item.status] || "Available"}` : "…"}
+                {item?.missing ? t("saved.gone") : item ? `${formatPostPrice(item)} · ${t(STATUS_TEXT[item.status] || "chat.available")}` : "…"}
               </span>
             </span>
           </Link>
@@ -616,16 +620,16 @@ export default function Chat() {
       <div className="flex items-start gap-2 border-b border-[#c9963f]/15 bg-[#c9963f]/[0.06] px-4 py-2 sm:px-6">
         <HiOutlineShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#d6bd97]" />
         <p className="text-xs leading-relaxed text-[#f4e6cd]/70">
-          Meet in a public campus location during opening hours. Don't share your home address or pay in advance.
+          {t("chat.safety")}
         </p>
       </div>
       {conv && item && itemState !== "active" && (
         <div className="border-b border-white/[0.07] bg-white/[0.03] px-4 py-2 text-center text-xs text-white/55 sm:px-6">
           {itemState === "sold"
-            ? "This listing was marked sold. You can still message each other to wrap up."
+            ? t("chat.bannerSold")
             : itemState === "paused"
-            ? "This service is paused for now."
-            : `This ${noun} was removed and is no longer visible to others.`}
+            ? t("chat.bannerPaused")
+            : t(isListing ? "chat.bannerRemovedListing" : "chat.bannerRemovedService")}
         </div>
       )}
 
@@ -639,7 +643,7 @@ export default function Chat() {
               </div>
               <p className="mt-3 truncate text-sm font-semibold text-white">{itemTitle}</p>
               {item && !item.missing && <p className="mt-0.5 text-sm font-semibold text-[#d6bd97]">{formatPostPrice(item)}</p>}
-              <p className="mt-2 text-xs text-white/40">You're chatting with {otherFirst} about this {noun}.</p>
+              <p className="mt-2 text-xs text-white/40">{t(isListing ? "chat.aboutListing" : "chat.aboutService", { name: otherFirst })}</p>
             </div>
           )}
 
@@ -652,7 +656,7 @@ export default function Chat() {
               ))}
             </div>
           ) : messages.length === 0 ? (
-            <SuggestionList title={`Start the conversation with ${otherFirst}`} items={suggestions} onPick={(t) => send(t)} disabled={sending} />
+            <SuggestionList title={t("chat.start", { name: otherFirst })} items={suggestions} onPick={(s) => send(s)} disabled={sending} />
           ) : (
             days.map((day) => (
               <div key={day.label + day.runs[0].items[0].id} className="flex flex-col">
@@ -705,7 +709,7 @@ export default function Chat() {
             <div className="mb-2 flex items-center gap-2" aria-live="polite">
               <Avatar name={otherName} photo={otherPhoto} size="h-7 w-7" text="text-[11px]" />
               <span className="rounded-2xl rounded-bl-md border border-white/[0.08] bg-white/[0.04] px-3 py-1.5 text-xs italic text-white/50">
-                {otherFirst} is typing…
+                {t("chat.typing", { name: otherFirst })}
               </span>
             </div>
           )}
@@ -724,9 +728,9 @@ export default function Chat() {
 
         {meetOpen && (
           <div className="mx-auto mb-2 max-w-3xl rounded-2xl border border-white/[0.08] bg-[#15110b] p-3">
-            <p className="text-sm font-semibold text-white/85">Propose a meetup</p>
+            <p className="text-sm font-semibold text-white/85">{t("chat.proposeMeetup")}</p>
             <fieldset className="mt-2">
-              <legend className="sr-only">Place</legend>
+              <legend className="sr-only">{t("chat.place")}</legend>
               <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                 {MEETING_SPOTS.map((sp) => (
                   <label
@@ -743,14 +747,14 @@ export default function Chat() {
                       onChange={() => setMeetSpot(sp.key)}
                       className="accent-[#c9963f]"
                     />
-                    {sp.label}
+                    {spotName(sp.key, t)}
                   </label>
                 ))}
               </div>
             </fieldset>
             <div className="mt-2.5 flex flex-wrap items-end gap-2">
               <label className="flex flex-col gap-1 text-xs text-white/50">
-                Date
+                {t("chat.date")}
                 <input
                   id="meet-date"
                   type="date"
@@ -762,7 +766,7 @@ export default function Chat() {
                 />
               </label>
               <label className="flex flex-col gap-1 text-xs text-white/50">
-                Time
+                {t("chat.time")}
                 <input
                   id="meet-time"
                   type="time"
@@ -773,7 +777,7 @@ export default function Chat() {
               </label>
               <div className="ml-auto flex gap-1">
                 <button type="button" onClick={() => setMeetOpen(false)} className="h-10 px-2 text-sm text-white/50 hover:text-white">
-                  Cancel
+                  {t("common.cancel")}
                 </button>
                 <button
                   type="button"
@@ -781,16 +785,16 @@ export default function Chat() {
                   disabled={!meetOk || sending}
                   className="h-10 rounded-xl bg-gradient-to-r from-[#8f774b] to-[#c9963f] px-4 text-sm font-semibold text-[#f4e6cd] disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  Send proposal
+                  {t("chat.sendProposal")}
                 </button>
               </div>
             </div>
             {meetAt && !meetOk && (
-              <p className="mt-2 text-xs text-red-300">Pick a time from now up to {MEET_MAX_DAYS} days ahead.</p>
+              <p className="mt-2 text-xs text-red-300">{t("chat.meetRange", { days: MEET_MAX_DAYS })}</p>
             )}
             <p className="mt-2 flex items-start gap-1.5 text-xs text-[#f4e6cd]/55">
               <HiOutlineShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#d6bd97]" />
-              Meet in a public campus location during opening hours. Do not share your address.
+              {t("chat.safetyShort")}
             </p>
           </div>
         )}
@@ -798,9 +802,9 @@ export default function Chat() {
         {moreOpen && (
           <ul className="mx-auto mb-2 max-w-3xl overflow-hidden rounded-2xl border border-white/[0.08] bg-[#15110b] md:hidden">
             {[
-              { label: "Make an offer", onClick: openOffer },
-              { label: "Propose a meetup", onClick: openMeet },
-              ...(messages.length > 0 ? [{ label: "Suggestions", onClick: toggleSuggestions }] : []),
+              { label: t("chat.makeOffer"), onClick: openOffer },
+              { label: t("chat.proposeMeetup"), onClick: openMeet },
+              ...(messages.length > 0 ? [{ label: t("chat.suggestions"), onClick: toggleSuggestions }] : []),
             ].map((o, i) => (
               <li key={o.label} className={i ? "border-t border-white/[0.06]" : ""}>
                 <button type="button" onClick={o.onClick} className="w-full px-4 py-3 text-left text-sm text-[#f4e6cd]/85 hover:bg-white/[0.05]">
@@ -814,7 +818,7 @@ export default function Chat() {
         {offerOpen && (
           <div className="mx-auto mb-2 max-w-3xl rounded-2xl border border-white/[0.08] bg-[#15110b] p-3">
             <div className="flex flex-wrap items-center gap-2">
-              <label htmlFor="offer-amount" className="text-sm font-semibold text-white/80">Your offer</label>
+              <label htmlFor="offer-amount" className="text-sm font-semibold text-white/80">{t("chat.yourOffer")}</label>
               <div className="flex h-10 min-w-0 flex-1 items-center rounded-xl border border-[#d6bd97]/20 bg-[#090704]/80 px-3 focus-within:border-[#c9963f]">
                 <span className="mr-2 text-sm text-white/40">{currencyOf(item) === "USD" ? "$" : "Ks"}</span>
                 <input
@@ -833,14 +837,14 @@ export default function Chat() {
                 disabled={!offerOk || sending}
                 className="h-10 rounded-xl bg-gradient-to-r from-[#8f774b] to-[#c9963f] px-4 text-sm font-semibold text-[#f4e6cd] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Send offer
+                {t("chat.sendOffer")}
               </button>
               <button type="button" onClick={() => setOfferOpen(false)} className="h-10 px-2 text-sm text-white/50 hover:text-white">
-                Cancel
+                {t("common.cancel")}
               </button>
             </div>
             {item && !item.missing && item.price ? (
-              <p className="mt-2 text-xs text-white/40">Asking price: {formatPostPrice(item)}</p>
+              <p className="mt-2 text-xs text-white/40">{t("chat.askingPrice", { price: formatPostPrice(item) })}</p>
             ) : null}
           </div>
         )}
@@ -849,7 +853,7 @@ export default function Chat() {
           <div className="mx-auto mb-2 flex max-w-3xl items-center gap-3 rounded-xl bg-white/[0.04] px-3 py-2">
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-semibold text-[#d6bd97]">
-                {editing ? "Editing message" : `Replying to ${replyTo.senderId === uid ? "yourself" : otherFirst}`}
+                {editing ? t("chat.editing") : t("chat.replyingTo", { name: replyTo.senderId === uid ? t("chat.yourself") : otherFirst })}
               </p>
               <p className="truncate text-xs text-white/50">{(editing || replyTo).text}</p>
             </div>
@@ -860,7 +864,7 @@ export default function Chat() {
                 setEditing(null);
                 setReplyTo(null);
               }}
-              aria-label="Cancel"
+              aria-label={t("common.cancel")}
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white/50 hover:bg-white/[0.06] hover:text-white"
             >
               <HiOutlineXMark className="h-4 w-4" />
@@ -879,7 +883,7 @@ export default function Chat() {
                   closePanels();
                   setMoreOpen(next);
                 }}
-                aria-label="More: offer, meetup, suggestions"
+                aria-label={t("chat.more")}
                 aria-expanded={moreOpen}
                 className={`flex h-11 w-9 shrink-0 items-center justify-center rounded-xl transition-colors md:hidden ${
                   moreOpen ? "text-[#d6bd97]" : "text-white/45"
@@ -897,7 +901,7 @@ export default function Chat() {
                     offerOpen ? "text-[#d6bd97]" : "text-white/40 hover:text-white/70"
                   }`}
                 >
-                  Offer
+                  {t("chat.offer")}
                 </button>
                 <button
                   type="button"
@@ -907,7 +911,7 @@ export default function Chat() {
                     meetOpen ? "text-[#d6bd97]" : "text-white/40 hover:text-white/70"
                   }`}
                 >
-                  Meetup
+                  {t("chat.meetup")}
                 </button>
                 {messages.length > 0 && (
                   <button
@@ -918,13 +922,13 @@ export default function Chat() {
                       showSuggestions ? "text-[#d6bd97]" : "text-white/40 hover:text-white/70"
                     }`}
                   >
-                    Suggestions
+                    {t("chat.suggestions")}
                   </button>
                 )}
               </div>
             </>
           )}
-          <label htmlFor="chat-input" className="sr-only">Message</label>
+          <label htmlFor="chat-input" className="sr-only">{t("chat.message")}</label>
           <textarea
             id="chat-input"
             ref={inputRef}
@@ -932,21 +936,21 @@ export default function Chat() {
             value={text}
             onChange={onTextChange}
             onKeyDown={onKeyDown}
-            placeholder={editing ? "Edit your message…" : "Write a message…"}
+            placeholder={editing ? t("chat.editPh") : t("chat.writePh")}
             disabled={!conv}
             className="ch-scroll max-h-32 min-h-[44px] flex-1 resize-none rounded-2xl border border-[#d6bd97]/20 bg-[#090704]/80 px-4 py-2.5 text-sm text-[#f4e6cd] outline-none transition placeholder:text-white/30 focus:border-[#c9963f] focus:shadow-[0_0_0_4px_rgba(201,150,63,0.15)] [field-sizing:content]"
           />
           <button
             type="submit"
             disabled={!canSend}
-            aria-label={editing ? "Save edit" : "Send"}
+            aria-label={editing ? t("chat.saveEdit") : t("chat.send")}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#8f774b] to-[#c9963f] text-[#f4e6cd] transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
           >
             {editing ? <HiOutlineCheck className="h-5 w-5" /> : <HiOutlinePaperAirplane className="h-5 w-5" />}
           </button>
         </div>
         <div className="mx-auto mt-1 flex max-w-3xl justify-between px-1 text-[10px] text-white/30">
-          <span className="hidden sm:inline">Enter to send · Shift+Enter for a new line · hover a message for options</span>
+          <span className="hidden sm:inline">{t("chat.hint")}</span>
           {trimmed.length > MESSAGE_MAX - 200 && (
             <span className={trimmed.length > MESSAGE_MAX ? "text-red-300" : ""}>
               {trimmed.length}/{MESSAGE_MAX}
@@ -958,8 +962,8 @@ export default function Chat() {
       {reportOpen && reportTarget && (
         <ReportDialog
           noun="chat"
-          subtitle={`Only CampusHub admins see reports, and they can then read this chat. ${otherFirst} isn't told who reported it.`}
-          preview={{ label: `Latest message from ${otherFirst}`, text: reportTarget.text }}
+          subtitle={t("chat.reportSubtitle", { name: otherFirst })}
+          preview={{ label: t("chat.reportPreview", { name: otherFirst }), text: reportTarget.text }}
           onClose={() => setReportOpen(false)}
           onSubmit={submitReportNow}
         />
@@ -1022,20 +1026,23 @@ function ItemThumb({ photo, isListing, size, rounded = "rounded-lg" }) {
 }
 
 // Plain rows of ready-made messages. Tapping one sends it.
+// items are translation keys (quickMessages); the message sent is the
+// sentence in the user's current language.
 function SuggestionList({ title, items, onPick, disabled, compact = false }) {
+  const { t } = useLang();
   return (
     <div className={compact ? "" : "mx-auto w-full max-w-sm"}>
       {title && <p className="mb-2 text-center text-xs text-white/40">{title}</p>}
       <ul className={`overflow-hidden rounded-2xl border border-white/[0.08] ${compact ? "bg-[#15110b]" : "bg-white/[0.02]"}`}>
-        {items.map((t, i) => (
-          <li key={t} className={i ? "border-t border-white/[0.06]" : ""}>
+        {items.map((k, i) => (
+          <li key={k} className={i ? "border-t border-white/[0.06]" : ""}>
             <button
               type="button"
               disabled={disabled}
-              onClick={() => onPick(t)}
+              onClick={() => onPick(t(k))}
               className="w-full px-4 py-2.5 text-left text-sm text-[#f4e6cd]/85 transition-colors hover:bg-white/[0.05] disabled:opacity-50"
             >
-              {t}
+              {t(k)}
             </button>
           </li>
         ))}
@@ -1046,6 +1053,7 @@ function SuggestionList({ title, items, onPick, disabled, compact = false }) {
 
 // Reaction chips under a bubble; tapping your own removes it.
 function ReactionBadges({ reactions, uid, onToggle, mine }) {
+  const { t } = useLang();
   const entries = Object.entries(reactions || {});
   if (!entries.length) return null;
   const counts = {};
@@ -1058,7 +1066,7 @@ function ReactionBadges({ reactions, uid, onToggle, mine }) {
           key={key}
           type="button"
           onClick={() => key === myKey && onToggle(key)}
-          aria-label={key === myKey ? "Remove your reaction" : `${n} reaction`}
+          aria-label={key === myKey ? t("chat.removeReaction") : t("chat.reactionCount", { n })}
           className={`flex h-6 items-center gap-1 rounded-full border px-1.5 text-xs ${
             key === myKey ? "border-[#c9963f]/50 bg-[#2a2013]" : "border-white/10 bg-[#15110b]"
           }`}
@@ -1072,6 +1080,7 @@ function ReactionBadges({ reactions, uid, onToggle, mine }) {
 }
 
 function MessageRow({ m, uid, now, mine, first, last, highlighted, nameOf, onReply, onEdit, onDelete, onReact, onLongPress, onJump, onAnswer, onProposeMeetup, receipt, currency }) {
+  const { t } = useLang();
   const [reactOpen, setReactOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const press = useRef(null);
@@ -1129,19 +1138,19 @@ function MessageRow({ m, uid, now, mine, first, last, highlighted, nameOf, onRep
                 {nameOf(m.replyTo.senderId)}
               </span>
               <span className={`block truncate text-xs ${mine ? "text-[#1a120a]/65" : "text-white/50"}`}>
-                {m.replyTo.text || "Deleted message"}
+                {m.replyTo.text || t("chat.deletedMsg")}
               </span>
             </button>
           )}
           {m.deleted ? (
-            <p className="text-[13px] italic">{m.removedByAdmin ? "This message was removed by a moderator" : "This message was deleted"}</p>
+            <p className="text-[13px] italic">{m.removedByAdmin ? t("chat.removedByMod") : t("chat.deleted")}</p>
           ) : (
             <p className="whitespace-pre-wrap break-words text-[14px] leading-relaxed">{m.text}</p>
           )}
           {/* Time on the last bubble of a run; "edited" on any edited bubble. */}
           {(last || (m.editedAt && !m.deleted)) && (
             <p className={`mt-0.5 text-right text-[10px] ${mine && !m.deleted ? "text-[#1a120a]/55" : "text-white/35"}`}>
-              {m.editedAt && !m.deleted ? (last ? "edited · " : "edited") : ""}
+              {m.editedAt && !m.deleted ? (last ? `${t("chat.edited")} · ` : t("chat.edited")) : ""}
               {last ? timeOfDay(m.at) : ""}
             </p>
           )}
@@ -1150,21 +1159,21 @@ function MessageRow({ m, uid, now, mine, first, last, highlighted, nameOf, onRep
         {/* Desktop: actions appear beside the bubble on hover / keyboard focus */}
         {!m.deleted && (
           <div className="relative hidden shrink-0 items-center gap-0.5 rounded-full border border-white/10 bg-[#15110b] p-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 md:flex">
-            <IconBtn label="Reply" onClick={onReply}><HiOutlineArrowUturnLeft className="h-3.5 w-3.5" /></IconBtn>
-            <IconBtn label="React" onClick={() => setReactOpen((v) => !v)}><HiOutlineFaceSmile className="h-3.5 w-3.5" /></IconBtn>
-            {editable && <IconBtn label="Edit" onClick={onEdit}><HiOutlinePencil className="h-3.5 w-3.5" /></IconBtn>}
+            <IconBtn label={t("chat.reply")} onClick={onReply}><HiOutlineArrowUturnLeft className="h-3.5 w-3.5" /></IconBtn>
+            <IconBtn label={t("chat.react")} onClick={() => setReactOpen((v) => !v)}><HiOutlineFaceSmile className="h-3.5 w-3.5" /></IconBtn>
+            {editable && <IconBtn label={t("chat.edit")} onClick={onEdit}><HiOutlinePencil className="h-3.5 w-3.5" /></IconBtn>}
             {mine &&
               (confirmDelete ? (
                 <span className="flex items-center gap-1 px-1">
                   <button type="button" onClick={onDelete} className="rounded-full bg-red-500/80 px-2 py-0.5 text-[11px] font-semibold text-white">
-                    Delete
+                    {t("chat.delete")}
                   </button>
                   <button type="button" onClick={() => setConfirmDelete(false)} className="px-1 text-[11px] text-white/50">
-                    Keep
+                    {t("chat.keep")}
                   </button>
                 </span>
               ) : (
-                <IconBtn label="Delete" onClick={() => setConfirmDelete(true)}><HiOutlineTrash className="h-3.5 w-3.5" /></IconBtn>
+                <IconBtn label={t("chat.delete")} onClick={() => setConfirmDelete(true)}><HiOutlineTrash className="h-3.5 w-3.5" /></IconBtn>
               ))}
             {reactOpen && (
               <div className={`absolute bottom-full z-20 mb-1 flex gap-0.5 rounded-full border border-white/10 bg-[#15110b] p-1 shadow-lg ${mine ? "right-0" : "left-0"}`}>
@@ -1172,7 +1181,7 @@ function MessageRow({ m, uid, now, mine, first, last, highlighted, nameOf, onRep
                   <button
                     key={r.key}
                     type="button"
-                    aria-label={r.label}
+                    aria-label={t(`chat.r.${r.key}`)}
                     onClick={() => {
                       setReactOpen(false);
                       onReact(r.key);
@@ -1198,6 +1207,7 @@ function MessageRow({ m, uid, now, mine, first, last, highlighted, nameOf, onRep
 // Meetup proposal. The other person accepts/declines; the sender may cancel.
 // A pending proposal whose time has passed shows as expired (no buttons).
 function MeetingCard({ m, mine, now, nameOf, onAnswer, receipt }) {
+  const { t } = useLang();
   const [busy, setBusy] = useState(false);
   const act = async (status) => {
     setBusy(true);
@@ -1207,12 +1217,12 @@ function MeetingCard({ m, mine, now, nameOf, onAnswer, receipt }) {
   const when = m.meetAt?.toDate?.() ?? null;
   const expired = m.status === "pending" && when && when.getTime() < now;
   const statusText = expired
-    ? "Expired. Propose a new time."
+    ? t("chat.expired")
     : {
-        pending: mine ? "Waiting for a reply" : `${nameOf(m.senderId)} proposed a meetup`,
-        accepted: "Meetup confirmed",
-        declined: "Declined",
-        cancelled: "Cancelled",
+        pending: mine ? t("chat.waiting") : t("chat.proposedMeetup", { name: nameOf(m.senderId) }),
+        accepted: t("chat.meetConfirmed"),
+        declined: t("chat.declined"),
+        cancelled: t("chat.cancelled"),
       }[m.status] || "";
   const faded = m.status === "declined" || m.status === "cancelled" || expired;
   const btn = "h-9 flex-1 rounded-xl text-sm font-semibold transition-colors disabled:opacity-50";
@@ -1222,10 +1232,10 @@ function MeetingCard({ m, mine, now, nameOf, onAnswer, receipt }) {
         m.status === "accepted" ? "border-emerald-400/30 bg-emerald-500/[0.06]" : "border-[#c9963f]/30 bg-[#c9963f]/[0.07]"
       }`}>
         <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#d6bd97]">
-          <HiOutlineCalendarDays className="h-4 w-4" /> Meetup
+          <HiOutlineCalendarDays className="h-4 w-4" /> {t("chat.meetup")}
         </p>
         <p className={`mt-2 flex items-center gap-2 text-sm font-semibold ${faded ? "text-white/40 line-through" : "text-white"}`}>
-          <HiOutlineMapPin className="h-4 w-4 shrink-0 text-[#d6bd97]" /> {spotLabel(m.spot)}
+          <HiOutlineMapPin className="h-4 w-4 shrink-0 text-[#d6bd97]" /> {spotName(m.spot, t)}
         </p>
         <p className={`mt-1 pl-6 text-sm ${faded ? "text-white/35 line-through" : "text-white/75"}`}>{meetWhenText(when)}</p>
         <p className={`mt-2 text-xs ${m.status === "accepted" && !expired ? "text-emerald-300" : "text-white/45"}`}>{statusText}</p>
@@ -1233,15 +1243,15 @@ function MeetingCard({ m, mine, now, nameOf, onAnswer, receipt }) {
           <div className="mt-3 flex gap-2">
             {mine ? (
               <button type="button" disabled={busy} onClick={() => act("cancelled")} className={`${btn} border border-white/10 text-white/70 hover:bg-white/[0.06]`}>
-                Cancel proposal
+                {t("chat.cancelProposal")}
               </button>
             ) : (
               <>
                 <button type="button" disabled={busy} onClick={() => act("accepted")} className={`${btn} bg-gradient-to-r from-[#8f774b] to-[#c9963f] text-[#f4e6cd]`}>
-                  Accept
+                  {t("chat.accept")}
                 </button>
                 <button type="button" disabled={busy} onClick={() => act("declined")} className={`${btn} border border-white/10 text-white/70 hover:bg-white/[0.06]`}>
-                  Decline
+                  {t("chat.decline")}
                 </button>
               </>
             )}
@@ -1249,7 +1259,7 @@ function MeetingCard({ m, mine, now, nameOf, onAnswer, receipt }) {
         )}
         {!faded && (
           <p className="mt-3 border-t border-white/[0.07] pt-2 text-[11px] leading-relaxed text-white/40">
-            Meet in a public campus location during opening hours. Do not share your address.
+            {t("chat.safetyShort")}
           </p>
         )}
       </div>
@@ -1260,6 +1270,7 @@ function MeetingCard({ m, mine, now, nameOf, onAnswer, receipt }) {
 
 // Price offer card. The other person accepts/declines; the sender may cancel.
 function OfferCard({ m, mine, nameOf, onAnswer, onProposeMeetup, receipt, currency }) {
+  const { t } = useLang();
   const [busy, setBusy] = useState(false);
   const act = async (status) => {
     setBusy(true);
@@ -1268,10 +1279,10 @@ function OfferCard({ m, mine, nameOf, onAnswer, onProposeMeetup, receipt, curren
   };
   const amount = formatPrice(m.amount, currency);
   const statusText = {
-    pending: mine ? "Waiting for a reply" : `${nameOf(m.senderId)} made an offer`,
-    accepted: "Accepted",
-    declined: "Declined",
-    cancelled: "Cancelled",
+    pending: mine ? t("chat.waiting") : t("chat.madeOffer", { name: nameOf(m.senderId) }),
+    accepted: t("chat.accepted"),
+    declined: t("chat.declined"),
+    cancelled: t("chat.cancelled"),
   }[m.status] || "";
   const btn = "h-9 flex-1 rounded-xl text-sm font-semibold transition-colors disabled:opacity-50";
   return (
@@ -1280,7 +1291,7 @@ function OfferCard({ m, mine, nameOf, onAnswer, onProposeMeetup, receipt, curren
         m.status === "accepted" ? "border-emerald-400/30 bg-emerald-500/[0.06]" : "border-[#c9963f]/30 bg-[#c9963f]/[0.07]"
       }`}>
         <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#d6bd97]">
-          <HiOutlineBanknotes className="h-4 w-4" /> Offer
+          <HiOutlineBanknotes className="h-4 w-4" /> {t("chat.offer")}
         </p>
         <p className={`mt-1.5 text-xl font-bold ${m.status === "declined" || m.status === "cancelled" ? "text-white/40 line-through" : "text-white"}`}>
           {amount}
@@ -1288,10 +1299,10 @@ function OfferCard({ m, mine, nameOf, onAnswer, onProposeMeetup, receipt, curren
         <p className={`mt-1 text-xs ${m.status === "accepted" ? "text-emerald-300" : "text-white/45"}`}>{statusText}</p>
         {m.status === "accepted" && (
           <>
-            <p className="mt-2 text-xs leading-relaxed text-white/60">Agreed at {amount}. Arrange a meetup to complete the deal.</p>
+            <p className="mt-2 text-xs leading-relaxed text-white/60">{t("chat.agreed", { amount })}</p>
             {onProposeMeetup && (
               <button type="button" onClick={onProposeMeetup} className="mt-2 text-xs font-semibold text-[#d6bd97] hover:text-[#f4e6cd]">
-                Propose a meetup
+                {t("chat.proposeMeetup")}
               </button>
             )}
           </>
@@ -1300,15 +1311,15 @@ function OfferCard({ m, mine, nameOf, onAnswer, onProposeMeetup, receipt, curren
           <div className="mt-3 flex gap-2">
             {mine ? (
               <button type="button" disabled={busy} onClick={() => act("cancelled")} className={`${btn} border border-white/10 text-white/70 hover:bg-white/[0.06]`}>
-                Cancel offer
+                {t("chat.cancelOffer")}
               </button>
             ) : (
               <>
                 <button type="button" disabled={busy} onClick={() => act("accepted")} className={`${btn} bg-gradient-to-r from-[#8f774b] to-[#c9963f] text-[#f4e6cd]`}>
-                  Accept
+                  {t("chat.accept")}
                 </button>
                 <button type="button" disabled={busy} onClick={() => act("declined")} className={`${btn} border border-white/10 text-white/70 hover:bg-white/[0.06]`}>
-                  Decline
+                  {t("chat.decline")}
                 </button>
               </>
             )}
@@ -1336,13 +1347,14 @@ function IconBtn({ label, onClick, children }) {
 
 // Phone: press and hold a message.
 function ActionSheet({ m, uid, now, onClose, onReply, onEdit, onDelete, onReact }) {
+  const { t } = useLang();
   const [confirm, setConfirm] = useState(false);
   const mine = m.senderId === uid;
   const editable = mine && m.type === "text" && !m.deleted && !!m.at && now - m.at.getTime() < 15 * 60 * 1000;
   const row = "flex h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] font-medium transition-colors";
   return (
-    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Message actions">
-      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/60" />
+    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={t("chat.actions")}>
+      <button type="button" aria-label={t("nav.close")} onClick={onClose} className="absolute inset-0 bg-black/60" />
       <div
         className="absolute inset-x-0 bottom-0 rounded-t-[24px] border-t border-white/10 bg-[#15110b] px-4 pt-3"
         style={{ paddingBottom: "calc(16px + env(safe-area-inset-bottom, 0px))" }}
@@ -1354,7 +1366,7 @@ function ActionSheet({ m, uid, now, onClose, onReply, onEdit, onDelete, onReact 
             <button
               key={r.key}
               type="button"
-              aria-label={r.label}
+              aria-label={t(`chat.r.${r.key}`)}
               onClick={() => onReact(r.key)}
               className={`flex h-11 w-11 items-center justify-center rounded-xl text-xl ${m.reactions?.[uid] === r.key ? "bg-[#c9963f]/20" : ""}`}
             >
@@ -1363,26 +1375,26 @@ function ActionSheet({ m, uid, now, onClose, onReply, onEdit, onDelete, onReact 
           ))}
         </div>
         <button type="button" className={`${row} text-white/85 hover:bg-white/[0.06]`} onClick={onReply}>
-          <HiOutlineArrowUturnLeft className="h-5 w-5 text-[#d6bd97]" /> Reply
+          <HiOutlineArrowUturnLeft className="h-5 w-5 text-[#d6bd97]" /> {t("chat.reply")}
         </button>
         {editable && (
           <button type="button" className={`${row} text-white/85 hover:bg-white/[0.06]`} onClick={onEdit}>
-            <HiOutlinePencil className="h-5 w-5 text-[#d6bd97]" /> Edit
+            <HiOutlinePencil className="h-5 w-5 text-[#d6bd97]" /> {t("chat.edit")}
           </button>
         )}
         {mine && m.type === "text" &&
           (confirm ? (
             <div className="flex gap-2 pt-1">
               <button type="button" onClick={onDelete} className="h-11 flex-1 rounded-xl bg-red-500/80 text-sm font-semibold text-white">
-                Delete for everyone
+                {t("chat.deleteForEveryone")}
               </button>
               <button type="button" onClick={() => setConfirm(false)} className="h-11 flex-1 rounded-xl border border-white/10 text-sm font-semibold text-white/70">
-                Keep
+                {t("chat.keep")}
               </button>
             </div>
           ) : (
             <button type="button" className={`${row} text-red-300 hover:bg-red-500/10`} onClick={() => setConfirm(true)}>
-              <HiOutlineTrash className="h-5 w-5" /> Delete
+              <HiOutlineTrash className="h-5 w-5" /> {t("chat.delete")}
             </button>
           ))}
       </div>
