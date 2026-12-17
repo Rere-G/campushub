@@ -25,6 +25,14 @@ export const REVIEW_REASONS = [
   "Your student ID doesn't look right. Please check it.",
 ];
 
+// 19-3: the student sees a ready-made note in their own language. A note the
+// admin typed (or edited) is shown exactly as written. Keep the order above
+// in step with the review.n1–n5 keys.
+export const reviewNoteText = (note, t) => {
+  const i = REVIEW_REASONS.indexOf(String(note || "").trim());
+  return i >= 0 && t ? t(`review.n${i + 1}`) : note;
+};
+
 // For multi-step actions (e.g. handling a report: remove content, close every
 // matching report, notify people) the log entry is written once everything
 // has succeeded. A logging failure is reported in the console but never

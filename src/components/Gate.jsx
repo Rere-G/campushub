@@ -14,6 +14,7 @@ import { auth, db } from "../services/firebase";
 import AppShell from "./AppShell";
 import { useLang } from "../i18n/LanguageContext";
 import LanguageToggle from "./LanguageToggle";
+import { reviewNoteText } from "../utils/adminLog";
 
 /**
  * Gate — access-control wrapper for protected routes.
@@ -155,7 +156,7 @@ function GateScreen({ kind, loading, onLogout, loggingOut, note = "" }) {
                 {/* Stage 18c-2: the admin's "Request changes" note (updates live). */}
                 <div className="mt-4 rounded-2xl border border-[#c9963f]/30 bg-[#c9963f]/[0.08] p-4 text-left">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e8c88f]">{t("gate.adminNote")}</p>
-                  <p className="mt-1.5 text-sm leading-6 text-[#f4e6cd]/90">{note}</p>
+                  <p className="mt-1.5 text-sm leading-6 text-[#f4e6cd]/90">{reviewNoteText(note, t)}</p>
                 </div>
                 <p className="mt-3 text-sm leading-6 text-white/50">
                   {t("gate.changesBody")}

@@ -627,6 +627,13 @@ export const STRINGS = {
     "prof.saving": "Saving…",
     "prof.save": "Save profile",
 
+    // ── 19-3: ready-made "Request changes" notes (order = REVIEW_REASONS) ──
+    "review.n1": "Please add your student ID number.",
+    "review.n2": "Please use your real full name.",
+    "review.n3": "Please add your university and department.",
+    "review.n4": "Please add a clear profile photo of yourself.",
+    "review.n5": "Your student ID doesn’t look right. Please check it.",
+
     // Shared
     "common.or": "or",
     "common.email": "Email",
@@ -1284,6 +1291,12 @@ export const STRINGS = {
     "prof.studentId": "ကျောင်းသား ID",
     "prof.saving": "သိမ်းနေသည်…",
     "prof.save": "ပရိုဖိုင် သိမ်းရန်",
+
+    "review.n1": "သင့်ကျောင်းသား ID နံပါတ်ကို ထည့်ပေးပါ။",
+    "review.n2": "သင့်အမည်အရင်း အပြည့်အစုံကို သုံးပေးပါ။",
+    "review.n3": "သင့်တက္ကသိုလ်နှင့် ဌာနကို ထည့်ပေးပါ။",
+    "review.n4": "သင့်ကိုယ်ပိုင် ရှင်းလင်းသော ပရိုဖိုင်ဓာတ်ပုံကို ထည့်ပေးပါ။",
+    "review.n5": "သင့်ကျောင်းသား ID မှန်ပုံမပေါ်ပါ။ ပြန်စစ်ပေးပါ။",
 
     "common.or": "သို့မဟုတ်",
     "common.email": "အီးမေးလ်",

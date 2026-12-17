@@ -9,6 +9,11 @@ import { CATEGORIES } from "../src/constants/categories.js";
 import { SERVICE_CATEGORIES } from "../src/constants/serviceCategories.js";
 import { CONDITIONS, POST_MEETUP_SPOTS } from "../src/utils/postDetails.js";
 
+// adminLog.js loads Firebase, so read its REVIEW_REASONS list as text instead of importing it.
+const REVIEW_REASONS = (/REVIEW_REASONS = \[([\s\S]*?)\];/.exec(readFileSync("src/utils/adminLog.js", "utf8"))?.[1] || "")
+  .split("\n")
+  .filter((line) => /^\s*"/.test(line));
+
 const en = STRINGS.en;
 const my = STRINGS.my;
 const problems = [];
@@ -41,6 +46,9 @@ const dynamic = [
   ...CONDITIONS.map((c) => `cond.${c.key}`),
   ...POST_MEETUP_SPOTS.map((s) => `spot.${s.key}`),
   ...["scam", "prohibited", "offensive", "spam", "other"].flatMap((r) => [`report.r.${r}`, `report.r.${r}.hint`]),
+  // removal reasons on the student's Activity (19-2d) and ready-made review notes (19-3)
+  ...["scam", "prohibited", "offensive", "spam", "other"].map((r) => `reason.${r}`),
+  ...REVIEW_REASONS.map((_, i) => `review.n${i + 1}`),
 ];
 for (const k of dynamic) if (!(k in en)) problems.push(`Missing key for data value: ${k}`);
 

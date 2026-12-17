@@ -7,6 +7,7 @@ import { auth, db } from "../services/firebase";
 import { memberSinceFor } from "../utils/publicProfile";
 import dashboardBg from "../assets/dashboard-bg.jpg";
 import { useLang } from "../i18n/LanguageContext";
+import { reviewNoteText } from "../utils/adminLog";
 
 const inter = { fontFamily: "'Inter', 'Noto Sans Myanmar', sans-serif" };
 
@@ -243,7 +244,7 @@ export default function Profile() {
         {!loading && profile && profile.approved !== true && String(profile.changesRequested ?? "").trim() !== "" && (
           <div role="status" className="mb-5 rounded-2xl border border-[#c9963f]/35 bg-[#c9963f]/[0.08] px-5 py-4">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e8c88f]">{t("prof.changesTitle")}</p>
-            <p className="mt-1 text-sm leading-6 text-[#f4e6cd]/90">{profile.changesRequested}</p>
+            <p className="mt-1 text-sm leading-6 text-[#f4e6cd]/90">{reviewNoteText(profile.changesRequested, t)}</p>
             <p className="mt-1 text-xs text-white/45">{t("prof.changesBody")}</p>
           </div>
         )}

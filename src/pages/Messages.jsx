@@ -155,7 +155,7 @@ export default function Messages() {
                         <span className="block truncate text-[11px] text-[#d6bd97]/75">{c.itemTitle}</span>
                         <span className="mt-0.5 flex items-center gap-2">
                           <span className={`min-w-0 flex-1 truncate text-[13px] ${c.unread ? "text-white/80" : "text-white/40"}`}>{preview}</span>
-                          {c.unread && <span className="h-2 w-2 shrink-0 rounded-full bg-[#c9963f]" aria-label="Unread" />}
+                          {c.unread && <span className="h-2 w-2 shrink-0 rounded-full bg-[#c9963f]" aria-label={t("dash.unread")} />}
                         </span>
                       </span>
                     </Link>
